@@ -2299,7 +2299,8 @@ close`
       focus: "function args... into destination",
       return: "value",
       back: "",
-      import: "module.path"
+      import: "module.path",
+      load: "path into array"
     };
 
     const ALL_COMMAND_NAMES = Object.keys(COMMAND_SIGNATURES);
@@ -2338,7 +2339,7 @@ close`
         {
           type: "file",
           name: "string.iris",
-          content: "PRISM string.show_str &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tSHOW {check}\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK\n\t\nPRISM string.length &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tRETURN i\n\t\nPRISM string.copy &dest &src\n\tPUT i 0\n\tGET_ARR check src i\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR dest i src i\n\t\tINCREMENT i\n\t\tGET_ARR check src i\n\tREPEAT\n\tBACK\n\t\nPRISM string.push_front &dest &src\n\tPUT i 0\n\tGET_ARR check src 0\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR temp i src i\n\t\tINCREMENT i\n\t\tGET_ARR check src i\n\tREPEAT\n\tPUT j 0\n\tGET_ARR check dest 0\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR temp i dest j\n\t\tINCREMENT j\n\t\tINCREMENT i\n\t\tGET_ARR check dest j\n\tREPEAT\n\t\n\tEXECUTE string.copy dest temp\n\tBACK\n\nPRISM string.push_back &dest &src\n\tPUT i 0\n\tGET_ARR check dest 0\n\tWHILE check NOT_EQUAL 0\n\t\tINCREMENT i\n\t\tGET_ARR check dest i\n\tREPEAT\n\t\n\tPUT j 0\n\tGET_ARR check src 0\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR dest i src j\n\t\tINCREMENT i\n\t\tINCREMENT j\n\t\tGET_ARR check src j\n\tREPEAT\n\tBACK\n\t\nPRISM string.compare &a &b\n\tPUT i 0\n\tGET_ARR check a 0\n\tWHILE check NOT_EQUAL 0\n\t\tGET_ARR v1 a i\n\t\tGET_ARR v2 b i\n\t\tWHEN v1 NOT_EQUAL v2\n\t\t\tRETURN 0\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check a i\n\tREPEAT\n\tGET_ARR v2 b i\n\tWHEN v2 NOT_EQUAL 0\n\t\tRETURN 0\n\tEND\n\tRETURN 1\n\t\nPRISM string.find_char &str target\n\tPUT i 0\n\tGET_ARR check str 0\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check EQUAL target\n\t\t\tRETURN i\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tRETURN -1\n\t\nPRISM string.count_char &str target\n\tPUT i 0\n\tPUT counter 0\n\tGET_ARR check str 0\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check EQUAL target\n\t\t\tINCREMENT counter\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tRETURN counter\n\t\nPRISM string.substring &dest &str start len\n\tPUT counter 0\n\tPUT src_i start\n\tWHILE counter LESS len\n\t\tGET_ARR check str src_i\n\t\tWHEN check EQUAL 0\n\t\t\tSTOP\n\t\tEND\n\t\tPUT_ARR dest counter check\n\t\tINCREMENT counter\n\t\tINCREMENT src_i\n\tREPEAT\n\tPUT_ARR dest counter 0\n\tBACK\n\t\nPRISM string.to_upper &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check GREATER_EQUAL 97\n\t\t\tWHEN check LESS_EQUAL 122\n\t\t\t\tSUBTRACT_ARR str i 32\n\t\t\tEND\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK\n\t\nPRISM string.to_upper &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check GREATER_EQUAL 65\n\t\t\tWHEN check LESS_EQUAL 90\n\t\t\t\tADD_ARR str i 32\n\t\t\tEND\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK\n\t\nPRISM string.capitalize &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN i EQUAL 0\n\t\t\tWHEN check GREATER_EQUAL 97\n\t\t\t\tWHEN check LESS_EQUAL 122\n\t\t\t\t\tSUBTRACT_ARR str i 32\n\t\t\t\tEND\n\t\t\tEND\n\t\tOTHERWISE\n\t\t\tWHEN check GREATER_EQUAL 65\n\t\t\t\tWHEN check LESS_EQUAL 90\n\t\t\t\t\tADD_ARR str i 32\n\t\t\t\tEND\n\t\t\tEND\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK"
+          content: "PRISM string.show_str &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tSHOW {check}\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK\n\t\nPRISM string.length &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tRETURN i\n\t\nPRISM string.copy &dest &src\n\tPUT i 0\n\tGET_ARR check src i\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR dest i src i\n\t\tINCREMENT i\n\t\tGET_ARR check src i\n\tREPEAT\n\tBACK\n\t\nPRISM string.push_front &dest &src\n\tPUT i 0\n\tGET_ARR check src 0\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR temp i src i\n\t\tINCREMENT i\n\t\tGET_ARR check src i\n\tREPEAT\n\tPUT j 0\n\tGET_ARR check dest 0\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR temp i dest j\n\t\tINCREMENT j\n\t\tINCREMENT i\n\t\tGET_ARR check dest j\n\tREPEAT\n\t\n\tEXECUTE string.copy dest temp\n\tBACK\n\nPRISM string.push_back &dest &src\n\tPUT i 0\n\tGET_ARR check dest 0\n\tWHILE check NOT_EQUAL 0\n\t\tINCREMENT i\n\t\tGET_ARR check dest i\n\tREPEAT\n\t\n\tPUT j 0\n\tGET_ARR check src 0\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR dest i src j\n\t\tINCREMENT i\n\t\tINCREMENT j\n\t\tGET_ARR check src j\n\tREPEAT\n\tBACK\n\t\nPRISM string.compare &a &b\n\tPUT i 0\n\tGET_ARR check a 0\n\tWHILE check NOT_EQUAL 0\n\t\tGET_ARR v1 a i\n\t\tGET_ARR v2 b i\n\t\tWHEN v1 NOT_EQUAL v2\n\t\t\tRETURN 0\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check a i\n\tREPEAT\n\tGET_ARR v2 b i\n\tWHEN v2 NOT_EQUAL 0\n\t\tRETURN 0\n\tEND\n\tRETURN 1\n\t\nPRISM string.find_char &str target\n\tPUT i 0\n\tGET_ARR check str 0\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check EQUAL target\n\t\t\tRETURN i\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tRETURN -1\n\t\nPRISM string.count_char &str target\n\tPUT i 0\n\tPUT counter 0\n\tGET_ARR check str 0\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check EQUAL target\n\t\t\tINCREMENT counter\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tRETURN counter\n\t\nPRISM string.substring &dest &str start len\n\tPUT counter 0\n\tPUT src_i start\n\tWHILE counter LESS len\n\t\tGET_ARR check str src_i\n\t\tWHEN check EQUAL 0\n\t\t\tSTOP\n\t\tEND\n\t\tPUT_ARR dest counter check\n\t\tINCREMENT counter\n\t\tINCREMENT src_i\n\tREPEAT\n\tPUT_ARR dest counter 0\n\tBACK\n\t\nPRISM string.to_upper &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check GREATER_EQUAL 97\n\t\t\tWHEN check LESS_EQUAL 122\n\t\t\t\tSUBTRACT_ARR str i 32\n\t\t\tEND\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK\n\t\nPRISM string.to_lower &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check GREATER_EQUAL 65\n\t\t\tWHEN check LESS_EQUAL 90\n\t\t\t\tADD_ARR str i 32\n\t\t\tEND\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK\n\t\nPRISM string.capitalize &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN i EQUAL 0\n\t\t\tWHEN check GREATER_EQUAL 97\n\t\t\t\tWHEN check LESS_EQUAL 122\n\t\t\t\t\tSUBTRACT_ARR str i 32\n\t\t\t\tEND\n\t\t\tEND\n\t\tOTHERWISE\n\t\t\tWHEN check GREATER_EQUAL 65\n\t\t\t\tWHEN check LESS_EQUAL 90\n\t\t\t\t\tADD_ARR str i 32\n\t\t\t\tEND\n\t\t\tEND\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK"
         }
       ]
     },
@@ -2355,6 +2356,25 @@ close`
       ]
     }
   ];
+
+  async function loadDefaultIrisLibraries() {
+    try {
+      const response = await fetch("./libraries.json", { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = await response.json();
+
+      // Your JSON has top-level "children": [ { name: "utils", ... }, { name: "games", ... }, { name: "system", ... } ]
+      if (Array.isArray(data.children)) {
+        DEFAULT_IRIS_LIB_CHILDREN = data.children;
+      } else if (Array.isArray(data)) {
+        DEFAULT_IRIS_LIB_CHILDREN = data;
+      }
+    } catch (err) {
+      console.warn("Could not load ./libraries.json, using fallback libraries:", err);
+    }
+  }
 
     function attachTabSupportToTextarea(textareaEl) {
       textareaEl.addEventListener("keydown", (e) => {
@@ -2404,21 +2424,6 @@ close`
           }
         }
       } catch (_) {}
-
-      async function loadSharedState(apiBaseUrl) {
-        const res = await fetch(`${apiBaseUrl}/api/iris-shared`);
-        if (!res.ok) throw new Error("Failed to load shared IRIS state");
-        return await res.json(); // { libraries, guide, list, codes }
-      }
-
-      async function saveSharedState(apiBaseUrl, sharedPayload) {
-        const res = await fetch(`${apiBaseUrl}/api/iris-shared`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(sharedPayload)
-        });
-        if (!res.ok) throw new Error("Failed to save shared IRIS state");
-      }
 
       const hasMain = children.some((item) => item.type === "file" && item.name === "main.iris");
       if (!hasMain) {
@@ -3045,10 +3050,6 @@ close`
       }
     });
 
-    function syncRainbowPhaseOnElements() {
-      // Leave CSS animations untouched so file explorer clicks and doc renders do not reset rainbow text
-    }
-
     function applyAllSettings() {
       tabSizeSelectEl.value = String(settings.tabSize);
       document.documentElement.style.setProperty("--editor-tab-size", String(settings.tabSize));
@@ -3218,7 +3219,7 @@ close`
         "equal", "not_equal", "greater", "less", "greater_equal", "less_equal"
       ]),
       "hl-kw-unit": new Set([
-        "prism", "execute", "focus", "into", "return", "back", "import"
+        "prism", "execute", "focus", "into", "return", "back", "import", "load"
       ])
     };
 
@@ -3259,7 +3260,12 @@ close`
       return allFiles[0] || ["home", "main.iris"];
     }
 
-        let fileSvgCounter = 0;
+    function isTxtFilePath(filePath = getActiveFilePath()) {
+      if (!Array.isArray(filePath) || filePath.length === 0) return false;
+      return filePath[filePath.length - 1].toLowerCase().endsWith(".txt");
+    }
+
+    let fileSvgCounter = 0;
 
     function renderFileIcon(fileName) {
       const lower = fileName.toLowerCase();
@@ -4574,6 +4580,8 @@ close`
     }
 
     function getActivePopupContext() {
+      if (isTxtFilePath()) return null;
+
       const start = codeEditorEl.selectionStart ?? 0;
       const end = codeEditorEl.selectionEnd ?? 0;
       if (start !== end) return null;
@@ -4651,6 +4659,11 @@ close`
     }
 
     function applyHintAtIndex(idx, allowNewlineIfArgless = false) {
+      if (isTxtFilePath()) {
+        hideCommandHints();
+        return;
+      }
+
       const ctx = getActivePopupContext();
       const chosenEntry = currentHintEntries[idx];
       if (!ctx || !chosenEntry) {
@@ -4696,7 +4709,7 @@ close`
     }
 
     function renderCommandHintsPopup() {
-      if (!settings.commandHints || codeEditorEl.readOnly || document.activeElement !== codeEditorEl) {
+      if (isTxtFilePath() || !settings.commandHints || codeEditorEl.readOnly || document.activeElement !== codeEditorEl) {
         hideCommandHints();
         return;
       }
@@ -4890,73 +4903,78 @@ close`
     }
 
     function highlightLine(line, isCurrentLine = false, caretColInLine = null) {
-      const trimmedLeft = line.trimStart();
-      const leadingLen = line.length - trimmedLeft.length;
-      const leadingTabs = escapeHtml(line.slice(0, leadingLen));
-      const trimmedRight = trimmedLeft.trimEnd();
-      const trailingSpace = escapeHtml(trimmedLeft.slice(trimmedRight.length));
-
       let inner = "";
-      if (trimmedRight.startsWith("%")) {
-        inner = `${leadingTabs}<span class="hl-comment">${escapeHtml(trimmedRight)}</span>${trailingSpace}`;
+
+      if (isTxtFilePath()) {
+        inner = escapeHtml(line);
       } else {
-        const firstWordMatch = trimmedRight.match(/^([A-Za-z_][A-Za-z0-9_]*)/);
-        if (firstWordMatch) {
-          const firstLower = firstWordMatch[1].toLowerCase();
-          if (PRINT_KEYWORDS.has(firstLower)) {
-            const kw = firstWordMatch[1];
-            const rest = trimmedRight.slice(kw.length);
-            inner = `${leadingTabs}<span class="hl-kw-io">${escapeHtml(kw)}</span>${highlightPrintRest(rest)}${trailingSpace}`;
-          } else if (firstLower === "prism") {
-            const prismHighlighted = highlightPrismLine(leadingTabs, trimmedRight);
-            if (prismHighlighted) inner = `${prismHighlighted}${trailingSpace}`;
+        const trimmedLeft = line.trimStart();
+        const leadingLen = line.length - trimmedLeft.length;
+        const leadingTabs = escapeHtml(line.slice(0, leadingLen));
+        const trimmedRight = trimmedLeft.trimEnd();
+        const trailingSpace = escapeHtml(trimmedLeft.slice(trimmedRight.length));
+
+        if (trimmedRight.startsWith("%")) {
+          inner = `${leadingTabs}<span class="hl-comment">${escapeHtml(trimmedRight)}</span>${trailingSpace}`;
+        } else {
+          const firstWordMatch = trimmedRight.match(/^([A-Za-z_][A-Za-z0-9_]*)/);
+          if (firstWordMatch) {
+            const firstLower = firstWordMatch[1].toLowerCase();
+            if (PRINT_KEYWORDS.has(firstLower)) {
+              const kw = firstWordMatch[1];
+              const rest = trimmedRight.slice(kw.length);
+              inner = `${leadingTabs}<span class="hl-kw-io">${escapeHtml(kw)}</span>${highlightPrintRest(rest)}${trailingSpace}`;
+            } else if (firstLower === "prism") {
+              const prismHighlighted = highlightPrismLine(leadingTabs, trimmedRight);
+              if (prismHighlighted) inner = `${prismHighlighted}${trailingSpace}`;
+            }
           }
-        }
 
-        if (!inner) {
-          const tokenRegex = /#(?:#|n|b|a|t|\[|\]|\{|\})|&[A-Za-z_][A-Za-z0-9_]*|&|[\[\]]|[\{\}]|[+-]?\d+|[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*|[^\s&#\[\]\{\}+-]+|[+-]|#/g;
-          let out = leadingTabs;
-          let lastIndex = 0;
+          if (!inner) {
+            const tokenRegex = /#(?:#|n|b|a|t|\[|\]|\{|\})|&[A-Za-z_][A-Za-z0-9_]*|&|[\[\]]|[\{\}]|[+-]?\d+|[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*|[^\s&#\[\]\{\}+-]+|[+-]|#/g;
+            let out = leadingTabs;
+            let lastIndex = 0;
 
-          for (const match of trimmedRight.matchAll(tokenRegex)) {
-            const token = match[0];
-            const idx = match.index ?? 0;
+            for (const match of trimmedRight.matchAll(tokenRegex)) {
+              const token = match[0];
+              const idx = match.index ?? 0;
 
-            if (idx > lastIndex) {
-              out += escapeHtml(trimmedRight.slice(lastIndex, idx));
+              if (idx > lastIndex) {
+                out += escapeHtml(trimmedRight.slice(lastIndex, idx));
+              }
+
+              const lower = token.toLowerCase();
+              const kwClass = getKeywordClass(lower);
+              if (token.startsWith("#")) {
+                out += `<span class="hl-hash-cmd">${escapeHtml(token)}</span>`;
+              } else if (token === "&") {
+                out += `<span class="hl-ref-param">${escapeHtml(token)}</span>`;
+              } else if (token.startsWith("&")) {
+                out += `<span class="hl-ref-param">${escapeHtml(token)}</span>`;
+              } else if (token === "[" || token === "]") {
+                out += `<span class="hl-bracket">${escapeHtml(token)}</span>`;
+              } else if (token === "{" || token === "}") {
+                out += `<span class="hl-brace">${escapeHtml(token)}</span>`;
+              } else if (/^[+-]?\d+$/.test(token)) {
+                out += `<span class="hl-number">${escapeHtml(token)}</span>`;
+              } else if (lower === "open" || lower === "close") {
+                out += `<span class="hl-open-close">${escapeHtml(token)}</span>`;
+              } else if (kwClass) {
+                out += `<span class="${kwClass}">${escapeHtml(token)}</span>`;
+              } else if (/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*$/.test(token)) {
+                out += `<span class="hl-ident">${escapeHtml(token)}</span>`;
+              } else {
+                out += escapeHtml(token);
+              }
+
+              lastIndex = idx + token.length;
             }
 
-            const lower = token.toLowerCase();
-            const kwClass = getKeywordClass(lower);
-            if (token.startsWith("#")) {
-              out += `<span class="hl-hash-cmd">${escapeHtml(token)}</span>`;
-            } else if (token === "&") {
-              out += `<span class="hl-ref-param">${escapeHtml(token)}</span>`;
-            } else if (token.startsWith("&")) {
-              out += `<span class="hl-ref-param">${escapeHtml(token)}</span>`;
-            } else if (token === "[" || token === "]") {
-              out += `<span class="hl-bracket">${escapeHtml(token)}</span>`;
-            } else if (token === "{" || token === "}") {
-              out += `<span class="hl-brace">${escapeHtml(token)}</span>`;
-            } else if (/^[+-]?\d+$/.test(token)) {
-              out += `<span class="hl-number">${escapeHtml(token)}</span>`;
-            } else if (lower === "open" || lower === "close") {
-              out += `<span class="hl-open-close">${escapeHtml(token)}</span>`;
-            } else if (kwClass) {
-              out += `<span class="${kwClass}">${escapeHtml(token)}</span>`;
-            } else if (/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*$/.test(token)) {
-              out += `<span class="hl-ident">${escapeHtml(token)}</span>`;
-            } else {
-              out += escapeHtml(token);
+            if (lastIndex < trimmedRight.length) {
+              out += escapeHtml(trimmedRight.slice(lastIndex));
             }
-
-            lastIndex = idx + token.length;
+            inner = `${out}${trailingSpace}`;
           }
-
-          if (lastIndex < trimmedRight.length) {
-            out += escapeHtml(trimmedRight.slice(lastIndex));
-          }
-          inner = `${out}${trailingSpace}`;
         }
       }
 
@@ -5167,6 +5185,67 @@ close`
       return null;
     }
 
+    function resolveTextFile(textPathSpec) {
+      const parts = textPathSpec.split(".");
+      if (parts.length < 2) return null;
+
+      const rootName = parts[0].toLowerCase();
+      if (rootName !== "home" && rootName !== "iris") {
+        return null;
+      }
+
+      const rest = parts.slice(1);
+      const fileName = `${rest[rest.length - 1]}.txt`;
+      const subFolders = rest.slice(0, -1);
+      const candidatePath = [rootName, ...subFolders, fileName];
+      const searchRoots = [irisLibFolder, homeFolder];
+
+      const node = getNodeByPath(candidatePath, searchRoots);
+      if (node && node.type === "file") {
+        return { content: node.content, key: candidatePath.join("/") };
+      }
+      return null;
+    }
+
+    function extractTextFileLoads(sourceText) {
+      const loadedArrays = [];
+      const errors = [];
+      const lines = sourceText.split(/\r?\n/);
+      const filteredLines = [];
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith("%")) {
+          filteredLines.push(line);
+          continue;
+        }
+
+        const loadMatch = trimmed.match(/^load\s+([A-Za-z0-9_.-]+)\s+into\s+([A-Za-z_][A-Za-z0-9_]*)\s*$/i);
+        if (loadMatch) {
+          const pathSpec = loadMatch[1];
+          const arrayName = loadMatch[2];
+          const resolved = resolveTextFile(pathSpec);
+          if (!resolved) {
+            errors.push(`Text file not found for 'load ${pathSpec} into ${arrayName}'`);
+          } else {
+            loadedArrays.push({
+              arrName: arrayName,
+              content: resolved.content
+            });
+          }
+          continue;
+        }
+
+        filteredLines.push(line);
+      }
+
+      return {
+        sourceWithoutLoads: filteredLines.join("\n"),
+        loadedArrays,
+        errors
+      };
+    }
+
     function expandImports(sourceText, visited = new Set()) {
       const rawLines = sourceText.split(/\r?\n/);
       const prepended = [];
@@ -5306,7 +5385,8 @@ close`
         return;
       }
 
-      const hintsVisible = commandHintsPopupEl.classList.contains("open") && currentHintEntries.length > 0;
+      const isTxt = isTxtFilePath();
+      const hintsVisible = !isTxt && commandHintsPopupEl.classList.contains("open") && currentHintEntries.length > 0;
 
       if (hintsVisible) {
         if (e.key === "ArrowDown") {
@@ -5344,13 +5424,15 @@ close`
       }
 
       if (e.key === "Tab") {
-        pushHistorySnapshot(true);
-        const start = codeEditorEl.selectionStart;
-        const end = codeEditorEl.selectionEnd;
         e.preventDefault();
-        codeEditorEl.setRangeText("\t", start, end, "end");
-        syncEditorVisuals(true);
-        scrollEditorToCaret();
+        if (!isTxt) {
+          pushHistorySnapshot(true);
+          const start = codeEditorEl.selectionStart;
+          const end = codeEditorEl.selectionEnd;
+          codeEditorEl.setRangeText("\t", start, end, "end");
+          syncEditorVisuals(true);
+          scrollEditorToCaret();
+        }
       } else if (e.key === "Enter") {
         pushHistorySnapshot(true);
         e.preventDefault();
@@ -5358,7 +5440,7 @@ close`
         const start = codeEditorEl.selectionStart;
         const end = codeEditorEl.selectionEnd;
         let indent = "";
-        if (settings.autoIndent) {
+        if (!isTxt && settings.autoIndent) {
           const textBefore = codeEditorEl.value.slice(0, start);
           const currentLineStart = textBefore.lastIndexOf("\n") + 1;
           const currentLine = textBefore.slice(currentLineStart);
@@ -5371,7 +5453,7 @@ close`
       } else if (e.key === "Backspace") {
         const start = codeEditorEl.selectionStart;
         const end = codeEditorEl.selectionEnd;
-        if (settings.autoCloseBrackets && start === end && start > 0) {
+        if (!isTxt && settings.autoCloseBrackets && start === end && start > 0) {
           const prevChar = codeEditorEl.value[start - 1];
           const nextChar = codeEditorEl.value[start];
           if ((prevChar === "[" && nextChar === "]") || (prevChar === "{" && nextChar === "}")) {
@@ -5391,7 +5473,7 @@ close`
           renderHighlight();
           renderCommandHintsPopup();
         }, 0);
-      } else if (settings.autoCloseBrackets && (e.key === "[" || e.key === "{")) {
+      } else if (!isTxt && settings.autoCloseBrackets && (e.key === "[" || e.key === "{")) {
         pushHistorySnapshot(true);
         e.preventDefault();
         const closing = e.key === "[" ? "]" : "}";
@@ -5401,7 +5483,7 @@ close`
         codeEditorEl.setRangeText(`${e.key}${selected}${closing}`, start, end, "end");
         codeEditorEl.setSelectionRange(start + 1 + selected.length, start + 1 + selected.length);
         syncEditorVisuals(true);
-      } else if (settings.autoCloseBrackets && (e.key === "]" || e.key === "}")) {
+      } else if (!isTxt && settings.autoCloseBrackets && (e.key === "]" || e.key === "}")) {
         const start = codeEditorEl.selectionStart;
         const end = codeEditorEl.selectionEnd;
         if (start === end && codeEditorEl.value[start] === e.key) {
@@ -5535,7 +5617,28 @@ close`
         outputEl.style.color = DEFAULT_TEXT_COLOR;
 
         const expandedSource = expandImports(codeEditorEl.value);
-        irisModule.startIris(expandedSource);
+        const { sourceWithoutLoads, loadedArrays, errors } = extractTextFileLoads(expandedSource);
+
+        if (errors.length > 0) {
+          setRunningState(false);
+          outputEl.innerHTML = `<span style="color:#f87171">${escapeHtml(errors.join("\n"))}</span>\n`;
+          return;
+        }
+
+        if (
+          typeof irisModule.initIris === "function" &&
+          typeof irisModule.loadIrisTextArray === "function" &&
+          typeof irisModule.runIris === "function"
+        ) {
+          irisModule.initIris(sourceWithoutLoads);
+          for (const entry of loadedArrays) {
+            irisModule.loadIrisTextArray(entry.arrName, entry.content);
+          }
+          irisModule.runIris();
+        } else {
+          irisModule.startIris(sourceWithoutLoads);
+        }
+
         syncRuntimeView();
       } catch (err) {
         outputEl.style.color = DEFAULT_TEXT_COLOR;
