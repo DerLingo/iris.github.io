@@ -1,0 +1,5522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRIS — Coding</title>
+  <style>
+    :root {
+      --bar-bg: #121622;
+      --bar-border: #2f3957;
+      --explorer-bg: #181529;
+      --editor-bg: #0e121e;
+      --terminal-bg: #070913;
+      --tab-inactive: #1b2133;
+      --tab-active: #7c3aed;
+      --text-dark: #e2e8f0;
+      --text-light: #f1f5f9;
+      --ui-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --editor-tab-size: 4;
+      --editor-font-size: 14.5px;
+      --cursor-purple: #c084fc;
+      --rainbow-vivid: linear-gradient(
+        90deg,
+        #ff2a6d 0%,
+        #ff8800 20%,
+        #ffd000 38%,
+        #00d68f 56%,
+        #2979ff 76%,
+        #b537f2 100%
+      );
+      --rainbow-loop: linear-gradient(
+        90deg,
+        #ff2a6d 0%,
+        #ff8800 18%,
+        #ffd000 36%,
+        #00d68f 54%,
+        #2979ff 72%,
+        #b537f2 90%,
+        #ff2a6d 100%
+      );
+      --rainbow-soft: linear-gradient(
+        90deg,
+        rgba(255, 42, 109, 0.34) 0%,
+        rgba(255, 136, 0, 0.32) 22%,
+        rgba(255, 208, 0, 0.28) 40%,
+        rgba(0, 214, 143, 0.32) 60%,
+        rgba(41, 121, 255, 0.34) 78%,
+        rgba(181, 55, 242, 0.34) 100%
+      );
+    }
+
+    @keyframes rainbowShift {
+      0% {
+        background-position: 0% 50%;
+      }
+      100% {
+        background-position: 200% 50%;
+      }
+    }
+
+    @keyframes rainbowThumbShift {
+      0% {
+        background-position: 0% 0%;
+      }
+      100% {
+        background-position: 200% 200%;
+      }
+    }
+
+    @keyframes subtleIrisPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 10px rgba(255, 42, 109, 0.28)) drop-shadow(0 0 16px rgba(41, 121, 255, 0.24));
+      }
+      50% {
+        filter: drop-shadow(0 0 14px rgba(0, 214, 143, 0.36)) drop-shadow(0 0 20px rgba(181, 55, 242, 0.36));
+      }
+    }
+
+    @keyframes softGlowPulse {
+      0%, 100% {
+        box-shadow: 0 3px 16px rgba(181, 55, 242, 0.48);
+      }
+      50% {
+        box-shadow: 0 4px 22px rgba(41, 121, 255, 0.58), 0 0 12px rgba(255, 42, 109, 0.32);
+      }
+    }
+
+    @keyframes caretBlink {
+      0%, 49% {
+        opacity: 1;
+      }
+      50%, 100% {
+        opacity: 0;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: #b537f2 rgba(9, 12, 22, 0.72);
+    }
+
+    *::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: rgba(9, 12, 22, 0.72);
+      border-radius: 999px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background-image: linear-gradient(
+        135deg,
+        #ff2a6d 0%,
+        #ff8800 20%,
+        #ffd000 40%,
+        #00d68f 60%,
+        #2979ff 80%,
+        #b537f2 100%
+      );
+      background-size: 200% 200%;
+      box-shadow: 0 0 10px rgba(181, 55, 242, 0.35);
+      animation: rainbowThumbShift 5s linear infinite;
+    }
+
+    *::-webkit-scrollbar-thumb:hover {
+      filter: brightness(1.2);
+      box-shadow: 0 0 14px rgba(41, 121, 255, 0.55), 0 0 10px rgba(255, 42, 109, 0.4);
+    }
+
+    *::-webkit-scrollbar-corner {
+      background: rgba(9, 12, 22, 0.85);
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bar-bg);
+      color: var(--text-dark);
+      font-family: var(--ui-font);
+      overflow: hidden;
+    }
+
+    /* Top Header Bar */
+    header {
+      height: 86px;
+      background:
+        linear-gradient(180deg, rgba(23, 28, 46, 0.92), rgba(12, 16, 28, 0.96)),
+        var(--rainbow-soft);
+      border-bottom: 1px solid var(--bar-border);
+      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.46);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: var(--rainbow-loop);
+      background-size: 200% 100%;
+      box-shadow: 0 0 12px rgba(181, 55, 242, 0.45);
+      animation: rainbowShift 5s linear infinite;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      z-index: 2;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1;
+    }
+
+    .iris-logo {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      display: flex;
+      gap: 3px;
+      line-height: 0.95;
+    }
+
+    .iris-logo span:nth-child(1) {
+      color: #ff2a6d;
+      text-shadow: 0 0 18px rgba(255, 42, 109, 0.56);
+    }
+    .iris-logo span:nth-child(2) {
+      color: #ff9500;
+      text-shadow: 0 0 18px rgba(255, 149, 0, 0.56);
+    }
+    .iris-logo span:nth-child(3) {
+      color: #00d68f;
+      text-shadow: 0 0 18px rgba(0, 214, 143, 0.56);
+    }
+    .iris-logo span:nth-child(4) {
+      color: #2979ff;
+      text-shadow: 0 0 18px rgba(41, 121, 255, 0.56);
+    }
+
+    .brand-sub {
+      margin-top: 6px;
+      margin-left: 3px;
+      font-size: 11px;
+      font-weight: 850;
+      background: var(--rainbow-loop);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+      animation: rainbowShift 5s linear infinite;
+    }
+
+    .iris-icon-svg {
+      width: 60px;
+      height: 60px;
+      flex-shrink: 0;
+      overflow: visible;
+      animation: subtleIrisPulse 4s ease-in-out infinite;
+    }
+
+    body.rainbow-static,
+    body.rainbow-static * {
+      animation-play-state: paused !important;
+    }
+
+    body.rainbow-static header::after,
+    body.rainbow-static .brand-sub,
+    body.rainbow-static .iris-icon-svg,
+    body.rainbow-static .nav-tab.active,
+    body.rainbow-static .tree-file-label:not(.txt-file),
+    body.rainbow-static .active-filename,
+    body.rainbow-static .unified-header-rainbow-line,
+    body.rainbow-static .settings-modal-header h2,
+    body.rainbow-static .doc-tag-title,
+    body.rainbow-static .doc-tag-rainbow,
+    body.rainbow-static *::-webkit-scrollbar-thumb {
+      animation: none !important;
+      background-position: 0% 50% !important;
+    }
+
+    /* Center Rainbow Ribbons */
+    .center-stripes {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+      padding: 0 6px;
+      opacity: 0.56;
+      pointer-events: none;
+    }
+
+    .stripe {
+      width: 22px;
+      height: 100%;
+    }
+    .stripe.red { background: linear-gradient(180deg, rgba(255, 42, 109, 0.16), rgba(255, 42, 109, 0.9)); }
+    .stripe.yellow { background: linear-gradient(180deg, rgba(255, 208, 0, 0.16), rgba(255, 208, 0, 0.9)); }
+    .stripe.green { background: linear-gradient(180deg, rgba(0, 214, 143, 0.16), rgba(0, 214, 143, 0.9)); }
+    .stripe.blue { background: linear-gradient(180deg, rgba(41, 121, 255, 0.16), rgba(41, 121, 255, 0.9)); }
+
+    /* Top Right Navigation & Settings */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 20, 35, 0.9);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid #323e61;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-family: var(--ui-font);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, #ff2a6d 0%, #b537f2 52%, #2979ff 100%);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
+      animation: softGlowPulse 4s ease-in-out infinite;
+    }
+
+    .settings-btn {
+      background: rgba(15, 20, 35, 0.92);
+      color: #e2e8f0;
+      border: 1px solid #323e61;
+      border-radius: 14px;
+      padding: 11px 15px;
+      font-family: var(--ui-font);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .settings-btn:hover {
+      transform: translateY(-1px);
+      background: #1e2742;
+      border-color: #ff2a6d;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(255, 42, 109, 0.28), 0 0 12px rgba(41, 121, 255, 0.22);
+    }
+
+    /* Main Coding Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+    }
+
+    /* Unified moving rainbow bar below the editor/terminal headers and splitter */
+    .unified-header-rainbow-line {
+      position: absolute;
+      left: 275px;
+      right: 0;
+      top: 55px;
+      height: 2px;
+      z-index: 4;
+      pointer-events: none;
+      background-image: var(--rainbow-loop);
+      background-size: 200% 100%;
+      animation: rainbowShift 5s linear infinite;
+    }
+
+    /* Left Explorer Pane */
+    .explorer {
+      width: 275px;
+      flex-shrink: 0;
+      background:
+        radial-gradient(circle at top left, rgba(255, 136, 0, 0.13), transparent 55%),
+        radial-gradient(circle at center, rgba(0, 214, 143, 0.07), transparent 65%),
+        radial-gradient(circle at bottom right, rgba(181, 55, 242, 0.14), transparent 55%),
+        var(--explorer-bg);
+      border-right: 1px solid var(--bar-border);
+      padding: 12px 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .explorer-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      padding-bottom: 10px;
+    }
+
+    .mini-btn {
+      flex: 1 1 auto;
+      background: #24213b;
+      border: 1px solid #413d64;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-family: var(--ui-font);
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .mini-btn:hover {
+      background: #302c4f;
+      border-color: #00d68f;
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 3px 14px rgba(0, 214, 143, 0.25), 0 0 10px rgba(181, 55, 242, 0.22);
+    }
+
+    .mini-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .mini-btn.danger-btn:hover {
+      border-color: #ff2a6d;
+      box-shadow: 0 3px 14px rgba(255, 42, 109, 0.28);
+    }
+
+    .tree-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+    }
+
+    .tree-folder-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #e2e8f0;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+
+    .tree-folder-row.movable {
+      cursor: grab;
+    }
+
+    .tree-folder-row.movable:active {
+      cursor: grabbing;
+    }
+
+    .tree-folder-row:hover {
+      background: rgba(181, 55, 242, 0.18);
+      transform: translateX(1px);
+    }
+
+    .tree-folder-row.selected {
+      background: linear-gradient(90deg, rgba(255, 42, 109, 0.3), rgba(255, 208, 0, 0.25), rgba(41, 121, 255, 0.3));
+      outline: 2px solid #ffd000;
+      box-shadow: 0 0 15px rgba(255, 208, 0, 0.34);
+    }
+
+    .tree-folder-row.drag-over {
+      background: rgba(0, 214, 143, 0.26);
+      outline: 2px dashed #00d68f;
+    }
+
+    .tree-folder-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .tree-children {
+      list-style: none;
+      margin: 2px 0 6px 10px;
+      padding-left: 10px;
+      border-left: 1.5px solid rgba(181, 55, 242, 0.42);
+    }
+
+    .tree-file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 5px 6px 5px 8px;
+      margin: 2px 0;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      cursor: grab;
+      transition: background 0.12s ease, transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .tree-file-row.readonly {
+      cursor: pointer;
+    }
+
+    .tree-file-row:not(.readonly):active {
+      cursor: grabbing;
+    }
+
+    .tree-file-row:hover {
+      background: rgba(41, 121, 255, 0.18);
+      color: #f8fafc;
+      transform: translateX(1px);
+    }
+
+    .tree-file-row.selected {
+      background: linear-gradient(90deg, rgba(255, 42, 109, 0.32), rgba(0, 214, 143, 0.22), rgba(41, 121, 255, 0.3), rgba(181, 55, 242, 0.32));
+      outline: 2px solid #ff2a6d;
+      box-shadow: 0 0 16px rgba(255, 42, 109, 0.36), inset 0 0 0 1px rgba(181, 55, 242, 0.65);
+      color: #ffffff;
+    }
+
+    .tree-file-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tree-file-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      background-image: var(--rainbow-loop);
+      background-size: 200% 100%;
+      background-repeat: repeat-x;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      font-weight: 700;
+      transform: translateZ(0);
+      will-change: background-position;
+      animation: rainbowShift 5s linear infinite;
+    }
+
+    .tree-file-label.txt-file {
+      background-image: none;
+      -webkit-background-clip: initial;
+      background-clip: initial;
+      -webkit-text-fill-color: #cbd5e1;
+      color: #cbd5e1;
+      font-weight: 600;
+      transform: none;
+      will-change: auto;
+      animation: none;
+    }
+
+    .file-ico-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      object-fit: contain;
+      border-radius: 3px;
+    }
+
+    .file-txt-icon {
+      font-size: 12px;
+      line-height: 1;
+      flex-shrink: 0;
+      color: #94a3b8;
+    }
+
+    .inline-rename-input {
+      flex: 1;
+      min-width: 0;
+      background: #101422;
+      color: #ffffff;
+      border: 1.5px solid #b537f2;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-family: var(--ui-font);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      box-shadow: 0 0 10px rgba(181, 55, 242, 0.38);
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .icon-action-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-family: var(--ui-font);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 3px 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .icon-action-btn.dl-btn:hover {
+      background: rgba(0, 214, 143, 0.25);
+      color: #00d68f;
+    }
+
+    .icon-action-btn.rename-btn:hover {
+      background: rgba(41, 121, 255, 0.28);
+      color: #60a5fa;
+    }
+
+    .icon-action-btn.del-btn {
+      font-size: 15px;
+    }
+
+    .icon-action-btn.del-btn:hover {
+      background: rgba(255, 42, 109, 0.28);
+      color: #ff2a6d;
+    }
+
+    /* Center Code Editor Pane */
+    .editor-pane {
+      flex: 1 1 50%;
+      min-width: 200px;
+      background:
+        radial-gradient(circle at top left, rgba(41, 121, 255, 0.07), transparent 45%),
+        radial-gradient(circle at center, rgba(0, 214, 143, 0.03), transparent 60%),
+        radial-gradient(circle at bottom right, rgba(181, 55, 242, 0.07), transparent 45%),
+        var(--editor-bg);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* Saturated Rainbow Draggable Boundary Between Editor and Terminal */
+    .pane-splitter {
+      width: 7px;
+      margin: 0;
+      flex-shrink: 0;
+      background: var(--rainbow-vivid);
+      cursor: col-resize;
+      position: relative;
+      z-index: 5;
+      user-select: none;
+      touch-action: none;
+      box-shadow: 0 0 14px rgba(181, 55, 242, 0.48);
+      transition: width 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .pane-splitter:hover,
+    .pane-splitter.dragging {
+      width: 9px;
+      filter: brightness(1.24);
+      box-shadow: 0 0 20px rgba(255, 42, 109, 0.65), 0 0 20px rgba(41, 121, 255, 0.65);
+    }
+
+    .editor-header,
+    .terminal-header {
+      height: 55px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 16px;
+      background:
+        linear-gradient(180deg, rgba(25, 32, 52, 0.96) 0%, rgba(16, 21, 36, 0.98) 100%),
+        var(--rainbow-soft);
+      flex-shrink: 0;
+    }
+
+    .active-filename {
+      font-size: 15.5px;
+      font-weight: 850;
+      background-image: var(--rainbow-loop);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      letter-spacing: 0.3px;
+      animation: rainbowShift 5s linear infinite;
+    }
+
+    /* Find & Replace Bar */
+    .find-replace-bar {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 12px;
+      background: rgba(14, 19, 34, 0.98);
+      border-bottom: 1px solid #2f3957;
+      z-index: 6;
+      flex-shrink: 0;
+    }
+
+    .find-replace-bar.open {
+      display: flex;
+    }
+
+    .find-replace-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .fr-input {
+      flex: 1 1 150px;
+      min-width: 110px;
+      background: #080b14;
+      color: #f8fafc;
+      border: 1px solid #35436b;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-family: var(--mono-font);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .fr-input:focus {
+      border-color: #b537f2;
+      box-shadow: 0 0 8px rgba(181, 55, 242, 0.3);
+    }
+
+    .fr-btn {
+      background: #1d253d;
+      color: #e2e8f0;
+      border: 1px solid #35436b;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-family: var(--ui-font);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+
+    .fr-btn:hover {
+      background: #273252;
+      border-color: #00d68f;
+      color: #ffffff;
+    }
+
+    .fr-btn.active {
+      background: linear-gradient(135deg, #b537f2, #2979ff);
+      border-color: #d8b4fe;
+      color: #ffffff;
+    }
+
+    .fr-count {
+      font-family: var(--mono-font);
+      font-size: 11.5px;
+      color: #94a3b8;
+      min-width: 56px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .exec-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid #3c496b;
+      background: linear-gradient(145deg, #222c44, #161c2e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.38);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .exec-btn:hover:not(:disabled) {
+      transform: translateY(-1px) scale(1.04);
+      border-color: #00d68f;
+      box-shadow: 0 4px 18px rgba(0, 214, 143, 0.42), 0 0 10px rgba(41, 121, 255, 0.2);
+    }
+
+    .exec-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .exec-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .play-triangle {
+      width: 0;
+      height: 0;
+      margin-left: 3px;
+      border-top: 9px solid transparent;
+      border-bottom: 9px solid transparent;
+      border-left: 15px solid #00d68f;
+    }
+
+    .stop-square {
+      width: 14px;
+      height: 14px;
+      background: #ff2a6d;
+      border-radius: 3px;
+    }
+
+    .editor-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      padding: 8px 10px 10px 10px;
+      gap: 8px;
+      background: var(--editor-bg);
+    }
+
+    .line-numbers {
+      min-width: 38px;
+      flex-shrink: 0;
+      text-align: right;
+      font-family: var(--mono-font);
+      font-size: var(--editor-font-size);
+      line-height: 1.55;
+      color: #64748b;
+      user-select: none;
+      white-space: pre;
+      word-break: normal;
+      overflow-wrap: normal;
+      padding-top: 6px;
+      overflow: hidden;
+    }
+
+    body.hide-line-numbers .line-numbers {
+      display: none;
+    }
+
+    .editor-surface {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 10px;
+      background: var(--editor-bg);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .editor-surface:focus-within {
+      box-shadow: inset 0 0 0 1px rgba(181, 55, 242, 0.34), 0 0 18px rgba(41, 121, 255, 0.12);
+    }
+
+    #highlightLayer,
+    #codeEditor {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 6px 8px;
+      width: 100%;
+      height: 100%;
+      font-family: var(--mono-font);
+      font-size: var(--editor-font-size);
+      line-height: 1.55;
+      tab-size: var(--editor-tab-size);
+      -moz-tab-size: var(--editor-tab-size);
+      white-space: pre;
+      overflow: auto;
+      border: none;
+      letter-spacing: normal;
+      word-spacing: normal;
+    }
+
+    body.word-wrap-on #highlightLayer,
+    body.word-wrap-on #codeEditor {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    #highlightLayer {
+      pointer-events: none;
+      color: #e6ecf5;
+      z-index: 1;
+    }
+
+    #codeEditor {
+      position: relative;
+      z-index: 2;
+      resize: none;
+      background: transparent;
+      color: transparent;
+      caret-color: transparent;
+      outline: none;
+    }
+
+    #codeEditor::selection {
+      background: rgba(192, 132, 252, 0.24);
+      color: transparent;
+    }
+
+    .hl-line {
+      display: inline-block;
+      width: 100%;
+    }
+
+    /* Purple line tint only (no white overlay) */
+    .hl-line.active-line {
+      background: rgba(181, 55, 242, 0.14);
+    }
+
+    body.no-line-tint .hl-line.active-line {
+      background: transparent;
+    }
+
+    /* Blinking bright purple vertical bar cursor */
+    .purple-caret-bar {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.15em;
+      margin-left: -1.25px;
+      margin-right: -1.25px;
+      vertical-align: -0.18em;
+      background: var(--cursor-purple);
+      box-shadow: 0 0 8px rgba(192, 132, 252, 0.85);
+      border-radius: 1px;
+      opacity: 1;
+      pointer-events: none;
+      animation: caretBlink 1s step-end infinite;
+    }
+
+    /* Command & Function Hints Dropdown */
+    .command-hints-popup {
+      position: fixed;
+      z-index: 40;
+      min-width: 180px;
+      max-width: 360px;
+      max-height: 190px;
+      overflow-y: auto;
+      background: #141929;
+      border: 1px solid #3c4970;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 14px rgba(181, 55, 242, 0.25);
+      padding: 4px;
+      display: none;
+      font-family: var(--mono-font);
+      font-size: 13px;
+    }
+
+    .command-hints-popup.open {
+      display: block;
+    }
+
+    .command-hint-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      color: #e2e8f0;
+      transition: background 0.1s ease;
+    }
+
+    .command-hint-item:hover,
+    .command-hint-item.selected {
+      background: linear-gradient(90deg, rgba(181, 55, 242, 0.35), rgba(41, 121, 255, 0.35));
+      color: #ffffff;
+    }
+
+    .command-hint-name {
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .command-hint-params {
+      font-size: 11.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Saturated & Distinct Syntax Highlight Classes */
+    .hl-open-close { color: #ff2a6d; font-weight: 800; }
+    .hl-hash-cmd   { color: #ff9500; font-weight: 700; }
+    .hl-kw-io      { color: #00d68f; font-weight: 700; }
+    .hl-kw-math    { color: #ffd000; font-weight: 700; }
+    .hl-kw-flow    { color: #ff5c8a; font-weight: 700; }
+    .hl-kw-logic   { color: #22d3ee; font-weight: 700; }
+    .hl-kw-cmp     { color: #ff7b00; font-weight: 700; }
+    .hl-kw-unit    { color: #c084fc; font-weight: 700; }
+    .hl-param      { color: #a3e635; font-weight: 600; }
+    .hl-ref-param  { color: #e879f9; font-weight: 700; }
+    .hl-print-text { color: #fde68a; font-weight: 500; }
+    .hl-ident      { color: #4da6ff; font-weight: 500; }
+    .hl-bracket    { color: #ffd000; font-weight: 700; }
+    .hl-brace      { color: #f472b6; font-weight: 700; }
+    .hl-number     { color: #00e5ff; font-weight: 600; }
+    .hl-comment    { color: #7c8aa4; font-style: italic; }
+
+    /* Right Terminal Pane */
+    .terminal-pane {
+      flex: 1 1 50%;
+      min-width: 200px;
+      background:
+        radial-gradient(circle at top right, rgba(181, 55, 242, 0.15), transparent 45%),
+        radial-gradient(circle at center, rgba(0, 214, 143, 0.05), transparent 60%),
+        radial-gradient(circle at bottom left, rgba(41, 121, 255, 0.14), transparent 45%),
+        var(--terminal-bg);
+      color: var(--text-light);
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .terminal-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+
+    .copy-term-btn {
+      background: #1d253d;
+      border: 1px solid #36446b;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-family: var(--ui-font);
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .copy-term-btn:hover {
+      background: #273252;
+      border-color: #00d68f;
+      color: #ffffff;
+    }
+
+    .terminal-scroll-area {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #output {
+      margin: 0;
+      flex: 1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--mono-font);
+      font-size: 14.5px;
+      line-height: 1.5;
+      outline: none;
+      border: none;
+      box-shadow: none;
+      user-select: text;
+    }
+
+    .terminal-inline-input {
+      display: inline;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 0;
+      margin: 0;
+      font: inherit;
+      line-height: inherit;
+      color: inherit;
+      caret-color: currentColor;
+      min-width: 1ch;
+      field-sizing: content;
+      white-space: pre;
+    }
+
+    /* Views for CODES, DOCUMENTATION, LIST — keep existing dark background */
+    .secondary-view {
+      flex: 1;
+      display: none;
+      background:
+        linear-gradient(135deg, rgba(255, 42, 109, 0.14), rgba(255, 136, 0, 0.1), rgba(0, 214, 143, 0.1), rgba(41, 121, 255, 0.14), rgba(181, 55, 242, 0.16)),
+        #0d111b;
+      color: #f8fafc;
+      padding: 24px 28px;
+      overflow: hidden;
+    }
+
+    .secondary-view.active {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .secondary-card {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .secondary-card code {
+      background: rgba(181, 55, 242, 0.16);
+      border: 1px solid rgba(181, 55, 242, 0.28);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #f3e8ff;
+    }
+
+    .codes-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    /* Regular, neat scrollable card grid */
+    .codes-grid-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 4px 6px 14px 2px;
+    }
+
+    .codes-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      gap: 24px 36px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 960px) {
+      .codes-card-grid {
+        grid-template-columns: repeat(2, minmax(240px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .codes-card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .code-card {
+      position: relative;
+      background: #0c0e18;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 14px 16px 14px 16px;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .code-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      background: var(--rainbow-vivid);
+    }
+
+    .code-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(192, 132, 252, 0.45);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 16px rgba(181, 55, 242, 0.18);
+    }
+
+    .code-card-head {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .code-card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .code-card-desc {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 400;
+      color: #cbd5e1;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .code-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .code-main-btns {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .code-dev-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-pill-btn {
+      background: #141827;
+      color: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 3px 16px;
+      font-family: var(--ui-font);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: lowercase;
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.12s ease, border-color 0.14s ease;
+    }
+
+    .card-pill-btn:hover {
+      background: #222942;
+      border-color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .card-pill-btn.small-dev {
+      padding: 2px 10px;
+      font-size: 11px;
+      border-color: rgba(148, 163, 184, 0.55);
+      color: #cbd5e1;
+    }
+
+    .snippet-edit-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .snippet-input,
+    .snippet-textarea {
+      width: 100%;
+      background: #070912;
+      color: #f8fafc;
+      border: 1px solid #3a476e;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-family: var(--ui-font);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .snippet-textarea {
+      font-family: var(--mono-font);
+      font-size: 12px;
+      min-height: 100px;
+      tab-size: var(--editor-tab-size);
+      -moz-tab-size: var(--editor-tab-size);
+      resize: vertical;
+    }
+
+    .snippet-input:focus,
+    .snippet-textarea:focus {
+      border-color: #b537f2;
+    }
+
+    /* High-visibility documentation text + <> tags */
+    .doc-text-display {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      font-family: var(--ui-font);
+      font-size: 16px;
+      line-height: 1.75;
+      color: #ffffff;
+      background: rgba(10, 14, 24, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .doc-tag-box {
+      display: inline;
+      padding: 1px 7px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background: rgba(181, 55, 242, 0.22);
+      border: 1px solid rgba(192, 132, 252, 0.72);
+      box-shadow: 0 0 10px rgba(181, 55, 242, 0.24);
+    }
+
+    .doc-tag-title,
+    .doc-tag-rainbow {
+      background-image: var(--rainbow-loop);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      will-change: background-position;
+      animation: rainbowShift 5s linear infinite;
+    }
+
+    .doc-tag-title {
+      font-size: 1.35em;
+      font-weight: 850;
+      letter-spacing: 0.4px;
+    }
+
+    .doc-tag-rainbow {
+      font-size: 1em;
+    }
+
+    .doc-text-editor {
+      width: 100%;
+      flex: 1;
+      min-height: 240px;
+      background: #090c16;
+      color: #ffffff;
+      border: 1px solid #3a476e;
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-family: var(--ui-font);
+      font-size: 16px;
+      line-height: 1.75;
+      outline: none;
+      resize: none;
+    }
+
+    .doc-text-editor:focus {
+      border-color: #b537f2;
+    }
+
+    /* Pop-up Modal for More / Edit */
+    .snippet-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 55;
+    }
+
+    .snippet-modal-backdrop.open {
+      display: flex;
+    }
+
+    .snippet-modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 85vh;
+      background: #141927;
+      border: 1px solid #303c5e;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .snippet-modal::before {
+      content: "";
+      display: block;
+      height: 3px;
+      background: var(--rainbow-vivid);
+      flex-shrink: 0;
+    }
+
+    .snippet-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid #242d46;
+    }
+
+    .snippet-modal-header h3 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 850;
+      color: #f8fafc;
+    }
+
+    .snippet-modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .snippet-modal-desc {
+      margin: 0;
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .snippet-modal-code {
+      margin: 0;
+      padding: 14px;
+      border-radius: 10px;
+      background: #070913;
+      border: 1px solid #263152;
+      font-family: var(--mono-font);
+      font-size: 13px;
+      line-height: 1.5;
+      color: #f1f5f9;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .snippet-modal-code.always-wrap {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      overflow-x: hidden;
+    }
+
+    .snippet-modal-textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #070913;
+      border: 1px solid #3a476e;
+      font-family: var(--mono-font);
+      font-size: 13px;
+      line-height: 1.5;
+      tab-size: var(--editor-tab-size);
+      -moz-tab-size: var(--editor-tab-size);
+      color: #f1f5f9;
+      outline: none;
+      resize: vertical;
+    }
+
+    .snippet-modal-textarea.always-wrap {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .snippet-modal-textarea:focus {
+      border-color: #b537f2;
+    }
+
+    .snippet-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 12px 20px;
+      border-top: 1px solid #242d46;
+      background: rgba(10, 14, 24, 0.45);
+    }
+
+    /* Settings Modal */
+    .settings-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .settings-backdrop.open {
+      display: flex;
+    }
+
+    .settings-modal {
+      width: 100%;
+      max-width: 520px;
+      background: #141927;
+      border: 1px solid #303c5e;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .settings-modal::before {
+      content: "";
+      display: block;
+      height: 3px;
+      background: var(--rainbow-vivid);
+    }
+
+    .settings-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid #242d46;
+    }
+
+    .settings-modal-header h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 850;
+      background-image: var(--rainbow-loop);
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+      animation: rainbowShift 5s linear infinite;
+    }
+
+    .settings-close-btn {
+      background: #1e263c;
+      border: 1px solid #334163;
+      color: #cbd5e1;
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .settings-close-btn:hover {
+      background: #293452;
+      color: #ffffff;
+      border-color: #b537f2;
+    }
+
+    .settings-modal-body {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .setting-row:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(181, 55, 242, 0.36);
+    }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .setting-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .setting-select {
+      background: #1e263b;
+      border: 1px solid #374466;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: var(--ui-font);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+
+    .setting-checkbox {
+      width: 17px;
+      height: 17px;
+      accent-color: #b537f2;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dev-toggle-btn {
+      background: #252b3d;
+      border: 1px solid #3c4663;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-family: var(--ui-font);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .dev-toggle-btn.on {
+      background: linear-gradient(135deg, #b537f2, #2979ff);
+      border-color: #d8b4fe;
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(181, 55, 242, 0.45);
+    }
+
+    .settings-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 20px;
+      border-top: 1px solid #242d46;
+      background: rgba(10, 14, 24, 0.45);
+    }
+
+    /* Ambient shifting aura in the workspace background */
+    @keyframes ambientAurora {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes barSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Soft animated rainbow glow on open Find & Replace bar */
+    .find-replace-bar.open {
+      animation: barSlideDown 0.16s ease-out;
+      box-shadow:
+        0 6px 22px rgba(0, 0, 0, 0.45),
+        0 2px 0 rgba(181, 55, 242, 0.55);
+    }
+
+    /* Smooth pop-in for Settings and More/Edit modals */
+    .settings-backdrop.open .settings-modal,
+    .snippet-modal-backdrop.open .snippet-modal {
+      animation: modalPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle glass shimmer sweep on CODES / LIST cards on hover */
+    .code-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(255, 255, 255, 0.08) 50%,
+        transparent 65%
+      );
+      transform: translateX(-120%);
+      transition: transform 0.55s ease;
+    }
+
+    .code-card:hover::after {
+      transform: translateX(120%);
+    }
+
+    /* Animated subtle aura on secondary views */
+    .secondary-view {
+      background-size: 180% 180%;
+      animation: ambientAurora 16s ease infinite;
+    }
+
+    /* Crisp glow ring on focused terminal inline input */
+    .terminal-inline-input:focus {
+      text-shadow: 0 0 8px rgba(192, 132, 252, 0.55);
+    }
+
+    /* Extra neon hover lift on nav tabs & run button */
+    .nav-tab:active,
+    .settings-btn:active,
+    .card-pill-btn:active,
+    .fr-btn:active {
+      transform: translateY(0) scale(0.96);
+    }
+
+    .exec-btn:not(:disabled) {
+      box-shadow: 0 3px 14px rgba(0, 214, 143, 0.22), 0 3px 12px rgba(0, 0, 0, 0.38);
+    }
+
+    body.rainbow-static .secondary-view {
+      animation-play-state: paused !important;
+    }
+
+    .file-ico-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-block">
+      <div class="brand-title-wrap">
+        <div class="iris-logo" aria-label="IRIS">
+          <span>I</span><span>R</span><span>I</span><span>S</span>
+        </div>
+        <div id="brandSub" class="brand-sub">CODING</div>
+      </div>
+
+      <svg class="iris-icon-svg" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="irisSpectrumRing" x1="12%" y1="8%" x2="88%" y2="92%">
+            <stop offset="0%" stop-color="#ffd000" />
+            <stop offset="22%" stop-color="#ff2a6d" />
+            <stop offset="46%" stop-color="#b537f2" />
+            <stop offset="70%" stop-color="#2979ff" />
+            <stop offset="86%" stop-color="#00e5ff" />
+            <stop offset="100%" stop-color="#00d68f" />
+          </linearGradient>
+          <radialGradient id="irisInnerDepth" cx="50%" cy="50%" r="55%">
+            <stop offset="55%" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="88%" stop-color="#070913" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#070913" stop-opacity="0.72" />
+          </radialGradient>
+        </defs>
+
+        <!-- Outer rainbow iris disc -->
+        <circle cx="60" cy="60" r="46" fill="url(#irisSpectrumRing)" />
+
+        <!-- Simplified radial iris lines -->
+        <g stroke="#090d18" stroke-width="2.4" stroke-linecap="round" opacity="0.26">
+          <line x1="60" y1="16" x2="60" y2="38" />
+          <line x1="91" y1="29" x2="76" y2="44" />
+          <line x1="104" y1="60" x2="82" y2="60" />
+          <line x1="91" y1="91" x2="76" y2="76" />
+          <line x1="60" y1="104" x2="60" y2="82" />
+          <line x1="29" y1="91" x2="44" y2="76" />
+          <line x1="16" y1="60" x2="38" y2="60" />
+          <line x1="29" y1="29" x2="44" y2="44" />
+        </g>
+
+        <!-- Soft edge shading -->
+        <circle cx="60" cy="60" r="46" fill="url(#irisInnerDepth)" />
+
+        <!-- Pupil -->
+        <circle cx="60" cy="60" r="19" fill="#070913" />
+      </svg>
+    </div>
+
+    <div class="center-stripes" aria-hidden="true">
+      <div class="stripe red"></div>
+      <div class="stripe yellow"></div>
+      <div class="stripe green"></div>
+      <div class="stripe blue"></div>
+    </div>
+
+    <div class="header-right">
+      <nav class="nav-tabs" aria-label="Main Tabs">
+        <button class="nav-tab active" data-tab="coding">CODING</button>
+        <button class="nav-tab" data-tab="codes">CODES</button>
+        <button class="nav-tab" data-tab="guide">GUIDE</button>
+        <button class="nav-tab" data-tab="list">LIST</button>
+      </nav>
+      <button id="openSettingsBtn" type="button" class="settings-btn" title="Open Settings">
+        <span aria-hidden="true">⚙</span>
+        <span>SETTINGS</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="codingView" class="workspace">
+    <div class="unified-header-rainbow-line" aria-hidden="true"></div>
+
+    <!-- Explorer -->
+    <aside class="explorer">
+      <div class="explorer-toolbar">
+        <button id="newFileBtn" type="button" class="mini-btn" title="New .iris or .txt file">+ File</button>
+        <button id="newFolderBtn" type="button" class="mini-btn" title="New folder">+ Folder</button>
+        <button id="importFileBtn" type="button" class="mini-btn" title="Import .iris or .txt file(s)">Import</button>
+        <input id="importFileInput" type="file" accept=".iris,.txt,.json" multiple hidden />
+      </div>
+      <ul id="fileTree" class="tree-list"></ul>
+    </aside>
+
+    <!-- Center Editor -->
+    <section id="editorPane" class="editor-pane">
+      <div class="editor-header">
+        <div id="activeFileName" class="active-filename">main.iris</div>
+        <button id="execBtn" type="button" class="exec-btn" title="Run Code" disabled>
+          <div id="execIcon" class="play-triangle"></div>
+        </button>
+      </div>
+
+      <!-- Find & Replace Bar (Ctrl+F / Ctrl+H) -->
+      <div id="findReplaceBar" class="find-replace-bar" role="region" aria-label="Find and Replace">
+        <div class="find-replace-row">
+          <input id="findInput" type="text" class="fr-input" placeholder="Find..." spellcheck="false" />
+          <button id="findCaseBtn" type="button" class="fr-btn" title="Match Case">Aa</button>
+          <button id="findWordBtn" type="button" class="fr-btn" title="Whole Word">W</button>
+          <span id="findCountLabel" class="fr-count">0 / 0</span>
+          <button id="findPrevBtn" type="button" class="fr-btn" title="Previous match (Shift+Enter)">↑</button>
+          <button id="findNextBtn" type="button" class="fr-btn" title="Next match (Enter)">↓</button>
+          <button id="closeFindBtn" type="button" class="fr-btn" title="Close (Escape)">×</button>
+        </div>
+        <div class="find-replace-row">
+          <input id="replaceInput" type="text" class="fr-input" placeholder="Replace with..." spellcheck="false" />
+          <button id="replaceOneBtn" type="button" class="fr-btn" title="Replace current match">Replace</button>
+          <button id="replaceAllBtn" type="button" class="fr-btn" title="Replace all matches">Replace All</button>
+        </div>
+      </div>
+
+      <div class="editor-body">
+        <div id="lineNumbers" class="line-numbers">1.</div>
+        <div class="editor-surface">
+          <pre id="highlightLayer" aria-hidden="true"></pre>
+          <textarea id="codeEditor" spellcheck="false"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Draggable Splitter -->
+    <div
+      id="editorTerminalSplitter"
+      class="pane-splitter"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize editor and terminal"
+      title="Drag to resize editor and terminal"
+    ></div>
+
+    <!-- Right Terminal -->
+    <section id="terminalPane" class="terminal-pane">
+      <div class="terminal-header">
+        <span class="terminal-title">Terminal</span>
+        <button id="copyTerminalBtn" type="button" class="copy-term-btn" title="Copy terminal output">Copy</button>
+      </div>
+      <div id="terminalScrollArea" class="terminal-scroll-area">
+        <pre id="output"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="commandHintsPopup" class="command-hints-popup" role="listbox" aria-label="Suggestions"></div>
+
+  <section id="codesView" class="secondary-view">
+    <div class="secondary-card">
+      <div id="codesToolbar" class="codes-toolbar" style="display:none;">
+        <button id="addSnippetBtn" type="button" class="mini-btn">add</button>
+        <button id="resetSnippetsBtn" type="button" class="mini-btn danger-btn">reset</button>
+      </div>
+      <div class="codes-grid-scroll">
+        <div id="codesGrid" class="codes-card-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pop-up Modal for More / Edit -->
+  <div id="snippetModal" class="snippet-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="snippetModalTitle">
+    <div class="snippet-modal">
+      <div class="snippet-modal-header">
+        <h3 id="snippetModalTitle">Details</h3>
+        <button id="closeSnippetModalBtn" type="button" class="settings-close-btn" title="Close">×</button>
+      </div>
+      <div class="snippet-modal-body">
+        <p id="snippetModalDesc" class="snippet-modal-desc"></p>
+        <pre id="snippetModalCode" class="snippet-modal-code"></pre>
+        <textarea id="snippetModalTextarea" class="snippet-modal-textarea" spellcheck="false" style="display:none;"></textarea>
+      </div>
+      <div class="snippet-modal-footer">
+        <button id="snippetModalLoadBtn" type="button" class="card-pill-btn">load</button>
+        <button id="snippetModalSaveBtn" type="button" class="card-pill-btn" style="display:none;">save</button>
+        <button id="snippetModalCloseBtn" type="button" class="card-pill-btn">close</button>
+      </div>
+    </div>
+  </div>
+
+  <section id="guideView" class="secondary-view">
+    <div class="secondary-card">
+      <div id="docToolbar" class="codes-toolbar" style="display:none;">
+        <button id="editDocBtn" type="button" class="mini-btn">edit</button>
+        <button id="saveDocBtn" type="button" class="mini-btn" style="display:none;">save</button>
+        <button id="cancelDocBtn" type="button" class="mini-btn danger-btn" style="display:none;">cancel</button>
+      </div>
+      <p id="docDisplay" class="doc-text-display"></p>
+      <textarea id="docEditor" class="doc-text-editor" spellcheck="false" style="display:none;"></textarea>
+    </div>
+  </section>
+
+  <section id="listView" class="secondary-view">
+    <div class="secondary-card">
+      <div id="listToolbar" class="codes-toolbar" style="display:none;">
+        <button id="addListItemBtn" type="button" class="mini-btn">add</button>
+      </div>
+      <div class="codes-grid-scroll">
+        <div id="listGrid" class="codes-card-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="settings-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="settings-modal">
+      <div class="settings-modal-header">
+        <h2 id="settingsTitle">Settings</h2>
+        <button id="closeSettingsBtn" type="button" class="settings-close-btn" title="Close Settings">×</button>
+      </div>
+      <div class="settings-modal-body">
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Spaces per Tab</span>
+            <span class="setting-desc">Controls visual tab width in the code editor.</span>
+          </div>
+          <select id="tabSizeSelect" class="setting-select" aria-label="Spaces per Tab">
+            <option value="2">2 spaces</option>
+            <option value="4" selected>4 spaces</option>
+            <option value="8">8 spaces</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Command, Function &amp; Import Hints</span>
+            <span class="setting-desc">Show matching commands, functions, and imports; Tab cycles, Enter selects.</span>
+          </div>
+          <input id="commandHintsCheckbox" type="checkbox" class="setting-checkbox" checked />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Current Line Tint</span>
+            <span class="setting-desc">Highlight the line where your cursor is located.</span>
+          </div>
+          <input id="currentLineTintCheckbox" type="checkbox" class="setting-checkbox" checked />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Auto-Close Brackets</span>
+            <span class="setting-desc">Automatically close [ and { brackets and pair-delete them.</span>
+          </div>
+          <input id="autoCloseBracketsCheckbox" type="checkbox" class="setting-checkbox" checked />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Moving Rainbow Text</span>
+            <span class="setting-desc">Uncheck to keep rainbow file names, bars, and header text still.</span>
+          </div>
+          <input id="rainbowMotionCheckbox" type="checkbox" class="setting-checkbox" checked />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Library Access</span>
+            <span class="setting-desc">Unlock built-in <code>iris</code> files and editing tools.</span>
+          </div>
+          <button id="devModeBtn" type="button" class="dev-toggle-btn">OFF</button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Auto-Indent on Enter</span>
+            <span class="setting-desc">Copy leading tabs when pressing Enter.</span>
+          </div>
+          <input id="autoIndentCheckbox" type="checkbox" class="setting-checkbox" checked />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Show Line Numbers</span>
+            <span class="setting-desc">Display line numbers beside the editor.</span>
+          </div>
+          <input id="lineNumbersCheckbox" type="checkbox" class="setting-checkbox" checked />
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-title">Word Wrap</span>
+            <span class="setting-desc">Wrap long lines instead of horizontal scrolling.</span>
+          </div>
+          <input id="wordWrapCheckbox" type="checkbox" class="setting-checkbox" />
+        </div>
+      </div>
+      <div class="settings-modal-footer">
+        <button id="resetSettingsBtn" type="button" class="mini-btn">Reset to Defaults</button>
+        <button id="doneSettingsBtn" type="button" class="mini-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="iris.js"></script>
+  <script>
+    const DEFAULT_TEXT_COLOR = "#eef2ff";
+    const HOME_STORAGE_KEY = "iris_home_tree_v1";
+    const ACTIVE_FILE_STORAGE_KEY = "iris_active_file_v1";
+    const LIBRARIES_STORAGE_KEY = "iris_libraries_v1";
+    const CODES_STORAGE_KEY = "iris_codes_v1";
+    const LIST_STORAGE_KEY = "iris_list_items_v1";
+    const DOC_STORAGE_KEY = "iris_guide_text_v1";
+    const SETTINGS_STORAGE_KEY = "iris_settings_v1";
+    const IRIS_FILE_ICON_SRC = "./iris-file.ico";
+
+    const DEFAULT_SETTINGS = {
+      tabSize: 4,
+      fontSize: 14.5,
+      commandHints: true,
+      currentLineTint: true,
+      autoCloseBrackets: true,
+      rainbowMotion: true,
+      autoIndent: true,
+      showLineNumbers: true,
+      wordWrap: false
+    };
+
+    const DEFAULT_DOC_TEXT =
+      "<title>IRIS Guide<reset>\n\nPrograms begin execution after <bold>open<reset> and end at <bold>close<reset>. Always write <box><cyan>home<reset> in project imports: use <italic>import home.file<reset> for <green>home/file.iris<reset>, or <italic>import home.folder.code<reset> for <rainbow>home/folder/code.iris<reset>. Use <italic>import iris.name<reset> for <yellow>iris/name.iris<reset> anytime.";
+
+    const NAMED_DOC_COLORS = {
+      red: "#ff2a6d",
+      crimson: "#ff2a6d",
+      coral: "#ff6b6b",
+      orange: "#ff8800",
+      amber: "#ffaa00",
+      yellow: "#ffd000",
+      lime: "#a3e635",
+      green: "#00d68f",
+      emerald: "#10b981",
+      mint: "#34d399",
+      cyan: "#00e5ff",
+      aqua: "#22d3ee",
+      blue: "#2979ff",
+      sky: "#38bdf8",
+      indigo: "#6366f1",
+      purple: "#b537f2",
+      violet: "#a855f7",
+      magenta: "#e879f9",
+      pink: "#ff5c8a",
+      rose: "#fb7185",
+      white: "#ffffff",
+      gray: "#94a3b8",
+      grey: "#94a3b8",
+      silver: "#cbd5e1"
+    };
+
+    const DEFAULT_CODE_SNIPPETS = [
+      {
+        id: "hello_math",
+        title: "NAME",
+        description: "Small description...",
+        code:
+`open
+\tcolor cyan
+\tshowin Insert number:
+\tcapture n
+\tcolor bright_green
+\tadd n 10
+\tshowln Result: [n]
+\tcolor reset
+close`
+      },
+      {
+        id: "countdown_loop",
+        title: "NAME",
+        description: "Small description...",
+        code:
+`open
+\tput count 5
+\twhile count greater 0
+\t\tcolor bright_yellow
+\t\tshowln Count: [count]
+\t\tdecrement count
+\trepeat
+\tcolor bright_green
+\tshowln Liftoff!
+\tcolor reset
+close`
+      },
+      {
+        id: "skip_and_stop",
+        title: "NAME",
+        description: "Small description...",
+        code:
+`open
+\tput i 0
+\twhile i less 10
+\t\tincrement i
+\t\tput rem [i]
+\t\tmodulo rem 2
+\t\twhen rem equal 0
+\t\t\tskip
+\t\tend
+\t\twhen i equal 7
+\t\t\tstop
+\t\tend
+\t\tshowln Odd step: [i]
+\trepeat
+close`
+      },
+      {
+        id: "prism_return_back",
+        title: "NAME",
+        description: "Small description...",
+        code:
+`open
+\tput x 6
+\tfocus square x into ans
+\tshowln Square of [x] is [ans]
+\texecute banner ans
+close
+
+prism square n
+\tmultiply n [n]
+\treturn n
+
+prism banner val
+\tcolor magenta
+\tshowln === Value: [val] ===
+\tcolor reset
+\tback`
+      },
+      {
+        id: "array_sum",
+        title: "NAME",
+        description: "Small description...",
+        code:
+`open
+\tput_arr nums 0 12
+\tput_arr nums 1 24
+\tput_arr nums 2 36
+\tput idx 0
+\tput total 0
+\twhile idx less 3
+\t\tget_arr item nums [idx]
+\t\tadd total [item]
+\t\tincrement idx
+\trepeat
+\tcolor cyan
+\tshowln Array total: [total]
+\tcolor reset
+close`
+      },
+      {
+        id: "random_roll",
+        title: "NAME",
+        description: "Small description...",
+        code:
+`open
+\trandom roll 1 6
+\tcolor bright_blue
+\tshowln Rolled a [roll]!
+\tcolor reset
+close`
+      }
+    ];
+
+    const COMMAND_SIGNATURES = {
+      open: "",
+      close: "",
+      show: "text",
+      showln: "text",
+      showin: "text",
+      newline: "",
+      capture: "destination",
+      capture_arr: "array index",
+      read: "destination",
+      read_arr: "array",
+      pause: "duration",
+      clear: "",
+      color: "color_name",
+      put: "destination source",
+      add: "destination amount",
+      subtract: "destination amount",
+      multiply: "destination factor",
+      divide: "destination divisor",
+      modulo: "destination divisor",
+      increment: "destination",
+      decrement: "destination",
+      random: "destination min max",
+      get_arr: "destination array index",
+      put_arr: "array index value",
+      add_arr: "array index amount",
+      subtract_arr: "array index amount",
+      multiply_arr: "array index factor",
+      divide_arr: "array index divisor",
+      modulo_arr: "array index divisor",
+      increment_arr: "array index",
+      decrement_arr: "array index",
+      when: "condition",
+      otherwise: "",
+      end: "",
+      switch: "target",
+      match: "value",
+      default: "",
+      break: "",
+      conclude: "",
+      while: "condition",
+      repeat: "",
+      stop: "",
+      skip: "",
+      equal: "left right",
+      not_equal: "left right",
+      greater: "left right",
+      less: "left right",
+      greater_equal: "left right",
+      less_equal: "left right",
+      and: "left op right",
+      or: "left op right",
+      xor: "left op right",
+      prism: "name params...",
+      execute: "function args...",
+      focus: "function args... into destination",
+      return: "value",
+      back: "",
+      import: "module.path"
+    };
+
+    const ALL_COMMAND_NAMES = Object.keys(COMMAND_SIGNATURES);
+
+    const DEFAULT_MAIN_CONTENT = "open\n\tshowln Hello World!\nclose";
+
+    const DEFAULT_HOME_CHILDREN = [
+      {
+        type: "file",
+        name: "main.iris",
+        content: DEFAULT_MAIN_CONTENT
+      }
+    ];
+
+    const DEFAULT_IRIS_LIB_CHILDREN = [
+      {
+        type: "file",
+        name: "math_lib.iris",
+        content: "% Imported via: import iris.math_lib\nprism doubleVal x\n\tmultiply x 2\n\treturn x\n"
+      }
+    ];
+
+    function attachTabSupportToTextarea(textareaEl) {
+      textareaEl.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = textareaEl.selectionStart ?? 0;
+          const end = textareaEl.selectionEnd ?? 0;
+          textareaEl.setRangeText("\t", start, end, "end");
+        }
+      });
+    }
+
+    function sanitizeTreeNode(node) {
+      if (!node || typeof node !== "object") return null;
+      if (node.type === "file" && typeof node.name === "string" && node.name.trim()) {
+        return {
+          type: "file",
+          name: node.name,
+          content: typeof node.content === "string" ? node.content : ""
+        };
+      }
+      if (node.type === "folder" && typeof node.name === "string" && node.name.trim()) {
+        const rawChildren = Array.isArray(node.children) ? node.children : [];
+        const children = rawChildren.map(sanitizeTreeNode).filter(Boolean);
+        return {
+          type: "folder",
+          name: node.name,
+          open: node.open !== false,
+          children
+        };
+      }
+      return null;
+    }
+
+    function loadSavedHomeFolder() {
+      let children = structuredClone(DEFAULT_HOME_CHILDREN);
+      try {
+        const raw = localStorage.getItem(HOME_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const rawChildren = Array.isArray(parsed)
+            ? parsed
+            : (parsed && Array.isArray(parsed.children) ? parsed.children : null);
+          if (rawChildren) {
+            const sanitized = rawChildren.map(sanitizeTreeNode).filter(Boolean);
+            children = sanitized;
+          }
+        }
+      } catch (_) {}
+
+      async function loadSharedState(apiBaseUrl) {
+        const res = await fetch(`${apiBaseUrl}/api/iris-shared`);
+        if (!res.ok) throw new Error("Failed to load shared IRIS state");
+        return await res.json(); // { libraries, guide, list, codes }
+      }
+
+      async function saveSharedState(apiBaseUrl, sharedPayload) {
+        const res = await fetch(`${apiBaseUrl}/api/iris-shared`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(sharedPayload)
+        });
+        if (!res.ok) throw new Error("Failed to save shared IRIS state");
+      }
+
+      const hasMain = children.some((item) => item.type === "file" && item.name === "main.iris");
+      if (!hasMain) {
+        children.unshift({
+          type: "file",
+          name: "main.iris",
+          content: DEFAULT_MAIN_CONTENT
+        });
+      }
+
+      return {
+        type: "folder",
+        name: "home",
+        open: true,
+        children
+      };
+    }
+
+    function saveHomeToStorage() {
+      try {
+        localStorage.setItem(HOME_STORAGE_KEY, JSON.stringify(homeFolder.children));
+      } catch (_) {}
+    }
+
+    function saveActiveFilePathToStorage(filePath) {
+      if (!Array.isArray(filePath) || filePath.length === 0) return;
+      if (filePath[0] === "iris") return;
+      try {
+        localStorage.setItem(ACTIVE_FILE_STORAGE_KEY, JSON.stringify(filePath));
+      } catch (_) {}
+    }
+
+    function loadSavedActiveFilePath() {
+      const fallback = ["home", "main.iris"];
+      try {
+        const raw = localStorage.getItem(ACTIVE_FILE_STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length < 2 || parsed[0] !== "home") {
+          return fallback;
+        }
+        const node = getNodeByPath(parsed, [homeFolder]);
+        if (node && node.type === "file") {
+          return parsed;
+        }
+      } catch (_) {}
+      return fallback;
+    }
+
+    function loadSavedCodeSnippets() {
+      try {
+        const raw = localStorage.getItem(CODES_STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_CODE_SNIPPETS);
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return structuredClone(DEFAULT_CODE_SNIPPETS);
+        return parsed
+          .filter((item) => item && typeof item === "object" && typeof item.title === "string" && typeof item.code === "string")
+          .map((item, idx) => ({
+            id: typeof item.id === "string" && item.id.trim() ? item.id : `snippet_${idx}`,
+            title: item.title,
+            description: typeof item.description === "string" ? item.description : "",
+            code: item.code
+          }));
+      } catch (_) {
+        return structuredClone(DEFAULT_CODE_SNIPPETS);
+      }
+    }
+
+    function saveCodeSnippetsToStorage() {
+      try {
+        localStorage.setItem(CODES_STORAGE_KEY, JSON.stringify(codeSnippets));
+      } catch (_) {}
+    }
+
+    function loadSavedListItems() {
+      try {
+        const raw = localStorage.getItem(LIST_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+          .filter((item) => item && typeof item === "object")
+          .map((item, idx) => ({
+            id: typeof item.id === "string" && item.id.trim() ? item.id : `list_${idx}`,
+            title: typeof item.title === "string" ? item.title : "NAME",
+            description: typeof item.description === "string" ? item.description : "Small description...",
+            text: typeof item.text === "string" ? item.text : ""
+          }));
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveListItemsToStorage() {
+      try {
+        localStorage.setItem(LIST_STORAGE_KEY, JSON.stringify(listItems));
+      } catch (_) {}
+    }
+
+    function loadSavedDocText() {
+      try {
+        const raw = localStorage.getItem(DOC_STORAGE_KEY);
+        if (typeof raw === "string") return raw;
+      } catch (_) {}
+      return DEFAULT_DOC_TEXT;
+    }
+
+    function saveDocTextToStorage() {
+      try {
+        localStorage.setItem(DOC_STORAGE_KEY, docText);
+      } catch (_) {}
+    }
+
+    function loadSavedSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_SETTINGS };
+        const parsed = JSON.parse(raw);
+        const tabSize = [2, 4, 8].includes(Number(parsed.tabSize)) ? Number(parsed.tabSize) : 4;
+        const rawFontSize = Number(parsed.fontSize);
+        const fontSize = Number.isFinite(rawFontSize) && rawFontSize >= 11 && rawFontSize <= 28
+          ? rawFontSize
+          : 14.5;
+        return {
+          tabSize,
+          fontSize,
+          commandHints: parsed.commandHints !== false,
+          currentLineTint: parsed.currentLineTint !== false,
+          autoCloseBrackets: parsed.autoCloseBrackets !== false,
+          rainbowMotion: parsed.rainbowMotion !== false,
+          autoIndent: parsed.autoIndent !== false,
+          showLineNumbers: parsed.showLineNumbers !== false,
+          wordWrap: Boolean(parsed.wordWrap)
+        };
+      } catch (_) {
+        return { ...DEFAULT_SETTINGS };
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+      } catch (_) {}
+    }
+
+    function loadSavedIrisLibChildren() {
+      try {
+        const raw = localStorage.getItem(LIBRARIES_STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_IRIS_LIB_CHILDREN);
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed.map(sanitizeTreeNode).filter(Boolean);
+        }
+      } catch (_) {}
+      return structuredClone(DEFAULT_IRIS_LIB_CHILDREN);
+    }
+
+    function saveIrisLibToStorage() {
+      if (!developerMode) return;
+      try {
+        localStorage.setItem(LIBRARIES_STORAGE_KEY, JSON.stringify(irisLibFolder.children));
+      } catch (_) {}
+    }
+
+    let homeFolder = loadSavedHomeFolder();
+    saveHomeToStorage();
+
+    let irisLibFolder = {
+      type: "folder",
+      name: "iris",
+      open: true,
+      children: loadSavedIrisLibChildren()
+    };
+
+    let codeSnippets = loadSavedCodeSnippets();
+    let editingSnippetId = null;
+
+    let listItems = loadSavedListItems();
+    let editingListItemId = null;
+
+    let docText = loadSavedDocText();
+    let isEditingDoc = false;
+
+    let modalTarget = null; // { kind: "code" | "list", id: string }
+
+    let settings = loadSavedSettings();
+    let developerMode = false;
+    let isInitializing = true;
+    const initialFilePath = loadSavedActiveFilePath();
+    let highlightedItem = { kind: "file", path: initialFilePath };
+    let editingItem = null;
+    let draggedItem = null;
+    let irisModule = null;
+    let isRunning = false;
+    let stopRequested = false;
+    let currentHintEntries = [];
+    let selectedHintIndex = 0;
+
+    /* Undo / Redo History Stack */
+    const undoStack = [];
+    const redoStack = [];
+    let lastSnapshotTime = 0;
+    const MAX_HISTORY = 200;
+
+    function pushHistorySnapshot(force = false) {
+      const value = codeEditorEl.value;
+      const selStart = codeEditorEl.selectionStart ?? value.length;
+      const selEnd = codeEditorEl.selectionEnd ?? value.length;
+      const now = Date.now();
+      const top = undoStack[undoStack.length - 1];
+      if (top && top.value === value) return;
+      if (!force && top && now - lastSnapshotTime < 280) {
+        undoStack[undoStack.length - 1] = { value, selStart, selEnd };
+        lastSnapshotTime = now;
+        return;
+      }
+      undoStack.push({ value, selStart, selEnd });
+      if (undoStack.length > MAX_HISTORY) undoStack.shift();
+      redoStack.length = 0;
+      lastSnapshotTime = now;
+    }
+
+    function applyHistoryState(entry) {
+      if (!entry) return;
+      codeEditorEl.value = entry.value;
+      codeEditorEl.setSelectionRange(entry.selStart, entry.selEnd);
+      syncEditorVisuals(false);
+      scrollEditorToCaret();
+    }
+
+    function performUndo() {
+      if (!canModifyPath(getActiveFilePath())) return;
+      const currentValue = codeEditorEl.value;
+      const top = undoStack[undoStack.length - 1];
+      if (top && top.value !== currentValue) {
+        undoStack.push({
+          value: currentValue,
+          selStart: codeEditorEl.selectionStart ?? currentValue.length,
+          selEnd: codeEditorEl.selectionEnd ?? currentValue.length
+        });
+      }
+      if (undoStack.length <= 1) return;
+      const current = undoStack.pop();
+      redoStack.push(current);
+      const prev = undoStack[undoStack.length - 1];
+      applyHistoryState(prev);
+    }
+
+    function performRedo() {
+      if (!canModifyPath(getActiveFilePath())) return;
+      if (redoStack.length === 0) return;
+      const next = redoStack.pop();
+      undoStack.push(next);
+      applyHistoryState(next);
+    }
+
+    const brandSubEl = document.getElementById("brandSub");
+    const openSettingsBtn = document.getElementById("openSettingsBtn");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const doneSettingsBtn = document.getElementById("doneSettingsBtn");
+    const resetSettingsBtn = document.getElementById("resetSettingsBtn");
+    const settingsModalEl = document.getElementById("settingsModal");
+    const devModeBtn = document.getElementById("devModeBtn");
+    const commandHintsCheckboxEl = document.getElementById("commandHintsCheckbox");
+    const currentLineTintCheckboxEl = document.getElementById("currentLineTintCheckbox");
+    const autoCloseBracketsCheckboxEl = document.getElementById("autoCloseBracketsCheckbox");
+    const rainbowMotionCheckboxEl = document.getElementById("rainbowMotionCheckbox");
+    const autoIndentCheckboxEl = document.getElementById("autoIndentCheckbox");
+    const lineNumbersCheckboxEl = document.getElementById("lineNumbersCheckbox");
+    const wordWrapCheckboxEl = document.getElementById("wordWrapCheckbox");
+    const tabSizeSelectEl = document.getElementById("tabSizeSelect");
+    const fileTreeEl = document.getElementById("fileTree");
+    const activeFileNameEl = document.getElementById("activeFileName");
+    const unifiedRainbowLineEl = document.querySelector(".unified-header-rainbow-line");
+    const editorPaneEl = document.getElementById("editorPane");
+    const terminalPaneEl = document.getElementById("terminalPane");
+    const terminalScrollAreaEl = document.getElementById("terminalScrollArea");
+    const copyTerminalBtn = document.getElementById("copyTerminalBtn");
+    const splitterEl = document.getElementById("editorTerminalSplitter");
+    const findReplaceBarEl = document.getElementById("findReplaceBar");
+    const findInputEl = document.getElementById("findInput");
+    const replaceInputEl = document.getElementById("replaceInput");
+    const findCaseBtn = document.getElementById("findCaseBtn");
+    const findWordBtn = document.getElementById("findWordBtn");
+    const findCountLabelEl = document.getElementById("findCountLabel");
+    const findPrevBtn = document.getElementById("findPrevBtn");
+    const findNextBtn = document.getElementById("findNextBtn");
+    const closeFindBtn = document.getElementById("closeFindBtn");
+    const replaceOneBtn = document.getElementById("replaceOneBtn");
+    const replaceAllBtn = document.getElementById("replaceAllBtn");
+    const codeEditorEl = document.getElementById("codeEditor");
+    const highlightLayerEl = document.getElementById("highlightLayer");
+    const commandHintsPopupEl = document.getElementById("commandHintsPopup");
+    const lineNumbersEl = document.getElementById("lineNumbers");
+    const outputEl = document.getElementById("output");
+    const execBtn = document.getElementById("execBtn");
+    const execIcon = document.getElementById("execIcon");
+    const newFileBtn = document.getElementById("newFileBtn");
+    const newFolderBtn = document.getElementById("newFolderBtn");
+    const importFileBtn = document.getElementById("importFileBtn");
+    const importFileInputEl = document.getElementById("importFileInput");
+    const codesToolbarEl = document.getElementById("codesToolbar");
+    const codesGridEl = document.getElementById("codesGrid");
+    const addSnippetBtn = document.getElementById("addSnippetBtn");
+    const resetSnippetsBtn = document.getElementById("resetSnippetsBtn");
+    const docToolbarEl = document.getElementById("docToolbar");
+    const editDocBtn = document.getElementById("editDocBtn");
+    const saveDocBtn = document.getElementById("saveDocBtn");
+    const cancelDocBtn = document.getElementById("cancelDocBtn");
+    const docDisplayEl = document.getElementById("docDisplay");
+    const docEditorEl = document.getElementById("docEditor");
+    const listToolbarEl = document.getElementById("listToolbar");
+    const addListItemBtn = document.getElementById("addListItemBtn");
+    const listGridEl = document.getElementById("listGrid");
+    const snippetModalEl = document.getElementById("snippetModal");
+    const snippetModalTitleEl = document.getElementById("snippetModalTitle");
+    const snippetModalDescEl = document.getElementById("snippetModalDesc");
+    const snippetModalCodeEl = document.getElementById("snippetModalCode");
+    const snippetModalTextareaEl = document.getElementById("snippetModalTextarea");
+    const snippetModalLoadBtn = document.getElementById("snippetModalLoadBtn");
+    const snippetModalSaveBtn = document.getElementById("snippetModalSaveBtn");
+    const snippetModalCloseBtn = document.getElementById("snippetModalCloseBtn");
+    const closeSnippetModalBtn = document.getElementById("closeSnippetModalBtn");
+
+    attachTabSupportToTextarea(snippetModalTextareaEl);
+    attachTabSupportToTextarea(docEditorEl);
+
+    /* Find & Replace Controller */
+    let frMatchCase = false;
+    let frWholeWord = false;
+    let frMatches = [];
+    let frActiveMatchIdx = -1;
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function computeFindMatches() {
+      const query = findInputEl.value;
+      const text = codeEditorEl.value;
+      frMatches = [];
+      if (!query) {
+        frActiveMatchIdx = -1;
+        findCountLabelEl.textContent = "0 / 0";
+        return;
+      }
+
+      let pattern = escapeRegExp(query);
+      if (frWholeWord) {
+        pattern = `\\b${pattern}\\b`;
+      }
+      const flags = frMatchCase ? "g" : "gi";
+      const regex = new RegExp(pattern, flags);
+
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        if (match[0].length === 0) {
+          regex.lastIndex++;
+          continue;
+        }
+        frMatches.push({ start: match.index, end: match.index + match[0].length });
+      }
+
+      if (frMatches.length === 0) {
+        frActiveMatchIdx = -1;
+        findCountLabelEl.textContent = "0 / 0";
+      } else {
+        const caret = codeEditorEl.selectionStart ?? 0;
+        const foundIdx = frMatches.findIndex((m) => m.start >= caret);
+        frActiveMatchIdx = foundIdx >= 0 ? foundIdx : 0;
+        findCountLabelEl.textContent = `${frActiveMatchIdx + 1} / ${frMatches.length}`;
+      }
+    }
+
+    function selectMatchAt(idx, focusEditor = false) {
+      if (frMatches.length === 0) return;
+      frActiveMatchIdx = ((idx % frMatches.length) + frMatches.length) % frMatches.length;
+      const m = frMatches[frActiveMatchIdx];
+      codeEditorEl.setSelectionRange(m.start, m.end);
+      findCountLabelEl.textContent = `${frActiveMatchIdx + 1} / ${frMatches.length}`;
+      renderHighlight();
+      scrollEditorToCaret();
+      if (focusEditor) codeEditorEl.focus();
+    }
+
+    function openFindReplaceBar(focusReplace = false) {
+      hideCommandHints();
+      findReplaceBarEl.classList.add("open");
+      const selStart = codeEditorEl.selectionStart ?? 0;
+      const selEnd = codeEditorEl.selectionEnd ?? 0;
+      if (selStart !== selEnd) {
+        const selectedText = codeEditorEl.value.slice(selStart, selEnd);
+        if (selectedText && !selectedText.includes("\n")) {
+          findInputEl.value = selectedText;
+        }
+      }
+      computeFindMatches();
+      if (focusReplace) {
+        replaceInputEl.focus();
+        replaceInputEl.select();
+      } else {
+        findInputEl.focus();
+        findInputEl.select();
+      }
+    }
+
+    function closeFindReplaceBar() {
+      findReplaceBarEl.classList.remove("open");
+      frMatches = [];
+      frActiveMatchIdx = -1;
+      codeEditorEl.focus();
+    }
+
+    findInputEl.addEventListener("input", () => {
+      computeFindMatches();
+      if (frActiveMatchIdx >= 0) selectMatchAt(frActiveMatchIdx, false);
+    });
+
+    findInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeFindReplaceBar();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (e.shiftKey) selectMatchAt(frActiveMatchIdx - 1, false);
+        else selectMatchAt(frActiveMatchIdx + 1, false);
+      }
+    });
+
+    replaceInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeFindReplaceBar();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        replaceOneBtn.click();
+      }
+    });
+
+    findCaseBtn.addEventListener("click", () => {
+      frMatchCase = !frMatchCase;
+      findCaseBtn.classList.toggle("active", frMatchCase);
+      computeFindMatches();
+      if (frActiveMatchIdx >= 0) selectMatchAt(frActiveMatchIdx, false);
+    });
+
+    findWordBtn.addEventListener("click", () => {
+      frWholeWord = !frWholeWord;
+      findWordBtn.classList.toggle("active", frWholeWord);
+      computeFindMatches();
+      if (frActiveMatchIdx >= 0) selectMatchAt(frActiveMatchIdx, false);
+    });
+
+    findNextBtn.addEventListener("click", () => {
+      computeFindMatches();
+      selectMatchAt(frActiveMatchIdx + 1, false);
+    });
+
+    findPrevBtn.addEventListener("click", () => {
+      computeFindMatches();
+      selectMatchAt(frActiveMatchIdx - 1, false);
+    });
+
+    closeFindBtn.addEventListener("click", closeFindReplaceBar);
+
+    replaceOneBtn.addEventListener("click", () => {
+      if (!canModifyPath(getActiveFilePath())) return;
+      computeFindMatches();
+      if (frActiveMatchIdx < 0 || frMatches.length === 0) return;
+      pushHistorySnapshot(true);
+      const m = frMatches[frActiveMatchIdx];
+      const replacement = replaceInputEl.value;
+      codeEditorEl.setRangeText(replacement, m.start, m.end, "end");
+      syncEditorVisuals(true);
+      computeFindMatches();
+      if (frMatches.length > 0) {
+        selectMatchAt(Math.min(frActiveMatchIdx, frMatches.length - 1), false);
+      }
+    });
+
+    replaceAllBtn.addEventListener("click", () => {
+      if (!canModifyPath(getActiveFilePath())) return;
+      computeFindMatches();
+      if (frMatches.length === 0) return;
+      pushHistorySnapshot(true);
+      const replacement = replaceInputEl.value;
+      for (let i = frMatches.length - 1; i >= 0; i--) {
+        const m = frMatches[i];
+        codeEditorEl.setRangeText(replacement, m.start, m.end, "end");
+      }
+      syncEditorVisuals(true);
+      computeFindMatches();
+    });
+
+    /* Settings Modal Controls */
+    function openSettings() {
+      hideCommandHints();
+      settingsModalEl.classList.add("open");
+    }
+
+    function closeSettings() {
+      settingsModalEl.classList.remove("open");
+    }
+
+    openSettingsBtn.addEventListener("click", openSettings);
+    closeSettingsBtn.addEventListener("click", closeSettings);
+    doneSettingsBtn.addEventListener("click", closeSettings);
+
+    settingsModalEl.addEventListener("click", (e) => {
+      if (e.target === settingsModalEl) {
+        closeSettings();
+      }
+    });
+
+    /* Pop-up Modal Controls */
+    function openCodeMoreModal(snippet) {
+      if (!snippet) return;
+      modalTarget = { kind: "code", id: snippet.id };
+      snippetModalTitleEl.textContent = snippet.title;
+      snippetModalDescEl.textContent = snippet.description || "";
+      snippetModalDescEl.style.display = "block";
+      snippetModalCodeEl.classList.remove("always-wrap");
+      snippetModalTextareaEl.classList.remove("always-wrap");
+      snippetModalCodeEl.textContent = snippet.code;
+      snippetModalCodeEl.style.display = "block";
+      snippetModalTextareaEl.style.display = "none";
+      snippetModalLoadBtn.style.display = "inline-block";
+      snippetModalSaveBtn.style.display = "none";
+      snippetModalEl.classList.add("open");
+    }
+
+    function openListMoreModal(item) {
+      if (!item) return;
+      modalTarget = { kind: "list", id: item.id };
+      snippetModalTitleEl.textContent = item.title;
+      snippetModalDescEl.textContent = item.description || "";
+      snippetModalDescEl.style.display = "block";
+      snippetModalLoadBtn.style.display = "none";
+      snippetModalCodeEl.classList.add("always-wrap");
+      snippetModalTextareaEl.classList.add("always-wrap");
+
+      if (developerMode) {
+        snippetModalCodeEl.style.display = "none";
+        snippetModalTextareaEl.style.display = "block";
+        snippetModalTextareaEl.value = item.text || "";
+        snippetModalSaveBtn.style.display = "inline-block";
+      } else {
+        snippetModalCodeEl.textContent = item.text || "";
+        snippetModalCodeEl.style.display = "block";
+        snippetModalTextareaEl.style.display = "none";
+        snippetModalSaveBtn.style.display = "none";
+      }
+
+      snippetModalEl.classList.add("open");
+    }
+
+    function closeSnippetMoreModal() {
+      modalTarget = null;
+      snippetModalCodeEl.classList.remove("always-wrap");
+      snippetModalTextareaEl.classList.remove("always-wrap");
+      snippetModalEl.classList.remove("open");
+    }
+
+    closeSnippetModalBtn.addEventListener("click", closeSnippetMoreModal);
+    snippetModalCloseBtn.addEventListener("click", closeSnippetMoreModal);
+    snippetModalEl.addEventListener("click", (e) => {
+      if (e.target === snippetModalEl) {
+        closeSnippetMoreModal();
+      }
+    });
+
+    snippetModalLoadBtn.addEventListener("click", () => {
+      if (!modalTarget || modalTarget.kind !== "code") return;
+      const target = codeSnippets.find((s) => s.id === modalTarget.id);
+      if (target) {
+        closeSnippetMoreModal();
+        loadCodeIntoMain(target.code);
+      }
+    });
+
+    snippetModalSaveBtn.addEventListener("click", () => {
+      if (!developerMode || !modalTarget || modalTarget.kind !== "list") return;
+      const target = listItems.find((x) => x.id === modalTarget.id);
+      if (target) {
+        target.text = snippetModalTextareaEl.value;
+        saveListItemsToStorage();
+      }
+      closeSnippetMoreModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        const key = e.key.toLowerCase();
+        if (key === "f" && document.getElementById("codingView").style.display !== "none") {
+          e.preventDefault();
+          openFindReplaceBar(false);
+          return;
+        }
+        if (key === "h" && document.getElementById("codingView").style.display !== "none") {
+          e.preventDefault();
+          openFindReplaceBar(true);
+          return;
+        }
+        if (key === "z" && !e.shiftKey && document.getElementById("codingView").style.display !== "none") {
+          e.preventDefault();
+          performUndo();
+          return;
+        }
+        if ((key === "y" || (key === "z" && e.shiftKey)) && document.getElementById("codingView").style.display !== "none") {
+          e.preventDefault();
+          performRedo();
+          return;
+        }
+      }
+
+      if (e.key === "Escape") {
+        if (snippetModalEl.classList.contains("open")) {
+          closeSnippetMoreModal();
+        } else if (settingsModalEl.classList.contains("open")) {
+          closeSettings();
+        } else if (findReplaceBarEl.classList.contains("open")) {
+          closeFindReplaceBar();
+        }
+      }
+    });
+
+    function syncRainbowPhaseOnElements() {
+      // Leave CSS animations untouched so file explorer clicks and doc renders do not reset rainbow text
+    }
+
+    function applyAllSettings() {
+      tabSizeSelectEl.value = String(settings.tabSize);
+      document.documentElement.style.setProperty("--editor-tab-size", String(settings.tabSize));
+      document.documentElement.style.setProperty("--editor-font-size", `${settings.fontSize}px`);
+      codeEditorEl.style.tabSize = String(settings.tabSize);
+      codeEditorEl.style.MozTabSize = String(settings.tabSize);
+      highlightLayerEl.style.tabSize = String(settings.tabSize);
+      highlightLayerEl.style.MozTabSize = String(settings.tabSize);
+
+      commandHintsCheckboxEl.checked = settings.commandHints;
+      currentLineTintCheckboxEl.checked = settings.currentLineTint;
+      autoCloseBracketsCheckboxEl.checked = settings.autoCloseBrackets;
+      document.body.classList.toggle("no-line-tint", !settings.currentLineTint);
+
+      if (!settings.commandHints) {
+        hideCommandHints();
+      }
+
+      rainbowMotionCheckboxEl.checked = settings.rainbowMotion;
+      document.body.classList.toggle("rainbow-static", !settings.rainbowMotion);
+
+      autoIndentCheckboxEl.checked = settings.autoIndent;
+
+      lineNumbersCheckboxEl.checked = settings.showLineNumbers;
+      document.body.classList.toggle("hide-line-numbers", !settings.showLineNumbers);
+
+      wordWrapCheckboxEl.checked = settings.wordWrap;
+      document.body.classList.toggle("word-wrap-on", settings.wordWrap);
+
+      saveSettings();
+      syncEditorVisuals(false);
+    }
+
+    tabSizeSelectEl.addEventListener("change", () => {
+      settings.tabSize = Number(tabSizeSelectEl.value) || 4;
+      applyAllSettings();
+    });
+
+    commandHintsCheckboxEl.addEventListener("change", () => {
+      settings.commandHints = commandHintsCheckboxEl.checked;
+      applyAllSettings();
+    });
+
+    currentLineTintCheckboxEl.addEventListener("change", () => {
+      settings.currentLineTint = currentLineTintCheckboxEl.checked;
+      applyAllSettings();
+    });
+
+    autoCloseBracketsCheckboxEl.addEventListener("change", () => {
+      settings.autoCloseBrackets = autoCloseBracketsCheckboxEl.checked;
+      applyAllSettings();
+    });
+
+    rainbowMotionCheckboxEl.addEventListener("change", () => {
+      settings.rainbowMotion = rainbowMotionCheckboxEl.checked;
+      applyAllSettings();
+    });
+
+    autoIndentCheckboxEl.addEventListener("change", () => {
+      settings.autoIndent = autoIndentCheckboxEl.checked;
+      applyAllSettings();
+    });
+
+    lineNumbersCheckboxEl.addEventListener("change", () => {
+      settings.showLineNumbers = lineNumbersCheckboxEl.checked;
+      applyAllSettings();
+    });
+
+    wordWrapCheckboxEl.addEventListener("change", () => {
+      settings.wordWrap = wordWrapCheckboxEl.checked;
+      applyAllSettings();
+    });
+
+    resetSettingsBtn.addEventListener("click", () => {
+      settings = { ...DEFAULT_SETTINGS };
+      applyAllSettings();
+    });
+
+    /* Copy Terminal Output */
+    copyTerminalBtn.addEventListener("click", async () => {
+      const textToCopy = outputEl.innerText || "";
+      try {
+        await navigator.clipboard.writeText(textToCopy);
+        copyTerminalBtn.textContent = "Copied!";
+      } catch (_) {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = textToCopy;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempArea);
+        copyTerminalBtn.textContent = "Copied!";
+      }
+      setTimeout(() => {
+        copyTerminalBtn.textContent = "Copy";
+      }, 1400);
+    });
+
+    /* Draggable Boundary Between Editor and Terminal */
+    (function initPaneSplitter() {
+      const MIN_PANE_WIDTH = 200;
+      let isDragging = false;
+
+      function setEditorWidth(newEditorWidth) {
+        const workspaceEl = document.getElementById("codingView");
+        const explorerWidth = document.querySelector(".explorer").offsetWidth;
+        const splitterWidth = splitterEl.offsetWidth;
+        const totalAvailable = workspaceEl.clientWidth - explorerWidth - splitterWidth;
+        const maxEditorWidth = Math.max(MIN_PANE_WIDTH, totalAvailable - MIN_PANE_WIDTH);
+        const clamped = Math.min(Math.max(newEditorWidth, MIN_PANE_WIDTH), maxEditorWidth);
+
+        editorPaneEl.style.flex = `0 0 ${clamped}px`;
+        terminalPaneEl.style.flex = "1 1 auto";
+        syncScrollPositions();
+      }
+
+      splitterEl.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        isDragging = true;
+        splitterEl.classList.add("dragging");
+        splitterEl.setPointerCapture(e.pointerId);
+        document.body.style.cursor = "col-resize";
+        document.body.style.userSelect = "none";
+      });
+
+      splitterEl.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        const editorRect = editorPaneEl.getBoundingClientRect();
+        setEditorWidth(e.clientX - editorRect.left);
+      });
+
+      function stopDragging(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        splitterEl.classList.remove("dragging");
+        if (splitterEl.hasPointerCapture(e.pointerId)) {
+          splitterEl.releasePointerCapture(e.pointerId);
+        }
+        document.body.style.cursor = "";
+        document.body.style.userSelect = "";
+      }
+
+      splitterEl.addEventListener("pointerup", stopDragging);
+      splitterEl.addEventListener("pointercancel", stopDragging);
+    })();
+
+    const KEYWORD_GROUPS = {
+      "hl-kw-io": new Set([
+        "show", "showln", "showin", "newline", "capture", "capture_arr", "read", "read_arr",
+        "pause", "clear", "color"
+      ]),
+      "hl-kw-math": new Set([
+        "put", "add", "subtract", "multiply", "divide", "modulo",
+        "increment", "decrement", "random",
+        "get_arr", "put_arr", "add_arr", "subtract_arr", "multiply_arr",
+        "divide_arr", "modulo_arr", "increment_arr", "decrement_arr"
+      ]),
+      "hl-kw-flow": new Set([
+        "when", "otherwise", "end",
+        "switch", "match", "default", "break", "conclude",
+        "while", "repeat", "stop", "skip"
+      ]),
+      "hl-kw-logic": new Set([
+        "and", "or", "xor"
+      ]),
+      "hl-kw-cmp": new Set([
+        "equal", "not_equal", "greater", "less", "greater_equal", "less_equal"
+      ]),
+      "hl-kw-unit": new Set([
+        "prism", "execute", "focus", "into", "return", "back", "import"
+      ])
+    };
+
+    const PRINT_KEYWORDS = new Set(["show", "showin", "showln"]);
+
+    function getKeywordClass(lowerToken) {
+      for (const [cls, set] of Object.entries(KEYWORD_GROUPS)) {
+        if (set.has(lowerToken)) return cls;
+      }
+      return null;
+    }
+
+    function getRootItems() {
+      return developerMode ? [irisLibFolder, homeFolder] : [homeFolder];
+    }
+
+    function isInIrisLib(pathParts) {
+      return Array.isArray(pathParts) && pathParts[0] === "iris";
+    }
+
+    function canModifyPath(pathParts) {
+      return !isInIrisLib(pathParts) || developerMode;
+    }
+
+    function persistTreeForPath(pathParts) {
+      if (isInIrisLib(pathParts)) {
+        if (developerMode) saveIrisLibToStorage();
+      } else {
+        saveHomeToStorage();
+      }
+    }
+
+    function getActiveFilePath() {
+      if (highlightedItem && highlightedItem.kind === "file") {
+        return highlightedItem.path;
+      }
+      const allFiles = collectAllFilePaths();
+      return allFiles[0] || ["home", "main.iris"];
+    }
+
+        let fileSvgCounter = 0;
+
+    function renderFileIcon(fileName) {
+      const lower = fileName.toLowerCase();
+      if (lower.endsWith(".txt")) {
+        return `<span class="file-txt-icon" aria-hidden="true">📄</span>`;
+      }
+      const gradId = `treeIrisGrad_${++fileSvgCounter}`;
+      const depthId = `treeIrisDepth_${fileSvgCounter}`;
+      return `
+        <svg class="file-ico-icon" viewBox="0 0 120 120" width="16" height="16" aria-hidden="true">
+          <defs>
+            <linearGradient id="${gradId}" x1="12%" y1="8%" x2="88%" y2="92%">
+              <stop offset="0%" stop-color="#ffd000" />
+              <stop offset="22%" stop-color="#ff2a6d" />
+              <stop offset="46%" stop-color="#b537f2" />
+              <stop offset="70%" stop-color="#2979ff" />
+              <stop offset="86%" stop-color="#00e5ff" />
+              <stop offset="100%" stop-color="#00d68f" />
+            </linearGradient>
+            <radialGradient id="${depthId}" cx="50%" cy="50%" r="55%">
+              <stop offset="55%" stop-color="#ffffff" stop-opacity="0" />
+              <stop offset="88%" stop-color="#070913" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#070913" stop-opacity="0.72" />
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="46" fill="url(#${gradId})" />
+          <g stroke="#090d18" stroke-width="2.4" stroke-linecap="round" opacity="0.26">
+            <line x1="60" y1="16" x2="60" y2="38" />
+            <line x1="91" y1="29" x2="76" y2="44" />
+            <line x1="104" y1="60" x2="82" y2="60" />
+            <line x1="91" y1="91" x2="76" y2="76" />
+            <line x1="60" y1="104" x2="60" y2="82" />
+            <line x1="29" y1="91" x2="44" y2="76" />
+            <line x1="16" y1="60" x2="38" y2="60" />
+            <line x1="29" y1="29" x2="44" y2="44" />
+          </g>
+          <circle cx="60" cy="60" r="46" fill="url(#${depthId})" />
+          <circle cx="60" cy="60" r="19" fill="#070913" />
+        </svg>
+      `.trim();
+    }
+
+    /* Tab Navigation */
+    document.querySelectorAll(".nav-tab").forEach((tabBtn) => {
+      tabBtn.addEventListener("click", () => {
+        const target = tabBtn.dataset.tab;
+        hideCommandHints();
+        document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+        tabBtn.classList.add("active");
+        brandSubEl.textContent = tabBtn.textContent.trim();
+
+        document.getElementById("codingView").style.display = target === "coding" ? "flex" : "none";
+        ["codes", "guide", "list"].forEach((id) => {
+          document.getElementById(id + "View").classList.toggle("active", target === id);
+        });
+        if (target === "codes") {
+          renderCodesLibrary();
+        } else if (target === "guide") {
+          renderDocumentationView();
+        } else if (target === "list") {
+          renderListView();
+        }
+      });
+    });
+
+    /* Codes Card Grid */
+    function loadCodeIntoMain(codeText) {
+      const mainFile = getNodeByPath(["home", "main.iris"]);
+      if (mainFile) {
+        mainFile.content = codeText;
+        persistTreeForPath(["home", "main.iris"]);
+        highlightedItem = { kind: "file", path: ["home", "main.iris"] };
+        saveActiveFilePathToStorage(["home", "main.iris"]);
+        document.querySelector('.nav-tab[data-tab="coding"]').click();
+        loadFileIntoEditor(["home", "main.iris"]);
+        renderTree();
+      }
+    }
+
+    function renderCodesLibrary() {
+      codesToolbarEl.style.display = developerMode ? "flex" : "none";
+      if (!developerMode) {
+        editingSnippetId = null;
+      }
+
+      codesGridEl.innerHTML = "";
+      codeSnippets.forEach((snippet) => {
+        const card = document.createElement("div");
+        card.className = "code-card";
+
+        if (developerMode && editingSnippetId === snippet.id) {
+          const editBox = document.createElement("div");
+          editBox.className = "snippet-edit-box";
+
+          const titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.className = "snippet-input";
+          titleInput.value = snippet.title;
+          titleInput.placeholder = "NAME";
+
+          const descInput = document.createElement("input");
+          descInput.type = "text";
+          descInput.className = "snippet-input";
+          descInput.value = snippet.description;
+          descInput.placeholder = "Small description...";
+
+          const codeArea = document.createElement("textarea");
+          codeArea.className = "snippet-textarea";
+          codeArea.value = snippet.code;
+          codeArea.spellcheck = false;
+          attachTabSupportToTextarea(codeArea);
+
+          const btnRow = document.createElement("div");
+          btnRow.style.display = "flex";
+          btnRow.style.gap = "8px";
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "card-pill-btn";
+          saveBtn.textContent = "save";
+          saveBtn.addEventListener("click", () => {
+            snippet.title = titleInput.value.trim() || "NAME";
+            snippet.description = descInput.value.trim();
+            snippet.code = codeArea.value;
+            editingSnippetId = null;
+            saveCodeSnippetsToStorage();
+            renderCodesLibrary();
+          });
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "card-pill-btn small-dev";
+          cancelBtn.textContent = "cancel";
+          cancelBtn.addEventListener("click", () => {
+            editingSnippetId = null;
+            renderCodesLibrary();
+          });
+
+          btnRow.appendChild(saveBtn);
+          btnRow.appendChild(cancelBtn);
+          editBox.appendChild(titleInput);
+          editBox.appendChild(descInput);
+          editBox.appendChild(codeArea);
+          editBox.appendChild(btnRow);
+          card.appendChild(editBox);
+        } else {
+          const headWrap = document.createElement("div");
+          headWrap.className = "code-card-head";
+
+          const nameEl = document.createElement("h3");
+          nameEl.className = "code-card-title";
+          nameEl.textContent = snippet.title;
+
+          const descEl = document.createElement("p");
+          descEl.className = "code-card-desc";
+          descEl.textContent = snippet.description;
+
+          headWrap.appendChild(nameEl);
+          headWrap.appendChild(descEl);
+
+          const footerWrap = document.createElement("div");
+          footerWrap.className = "code-card-footer";
+
+          const mainBtns = document.createElement("div");
+          mainBtns.className = "code-main-btns";
+
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "card-pill-btn";
+          loadBtn.textContent = "load";
+          loadBtn.addEventListener("click", () => {
+            loadCodeIntoMain(snippet.code);
+          });
+
+          const moreBtn = document.createElement("button");
+          moreBtn.type = "button";
+          moreBtn.className = "card-pill-btn";
+          moreBtn.textContent = "more";
+          moreBtn.addEventListener("click", () => {
+            openCodeMoreModal(snippet);
+          });
+
+          mainBtns.appendChild(loadBtn);
+          mainBtns.appendChild(moreBtn);
+          footerWrap.appendChild(mainBtns);
+
+          if (developerMode) {
+            const devBtns = document.createElement("div");
+            devBtns.className = "code-dev-btns";
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "card-pill-btn small-dev";
+            editBtn.textContent = "edit";
+            editBtn.addEventListener("click", () => {
+              editingSnippetId = snippet.id;
+              renderCodesLibrary();
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "card-pill-btn small-dev";
+            delBtn.textContent = "delete";
+            delBtn.addEventListener("click", () => {
+              codeSnippets = codeSnippets.filter((s) => s.id !== snippet.id);
+              saveCodeSnippetsToStorage();
+              renderCodesLibrary();
+            });
+
+            devBtns.appendChild(editBtn);
+            devBtns.appendChild(delBtn);
+            footerWrap.appendChild(devBtns);
+          }
+
+          card.appendChild(headWrap);
+          card.appendChild(footerWrap);
+        }
+
+        codesGridEl.appendChild(card);
+      });
+    }
+
+    addSnippetBtn.addEventListener("click", () => {
+      if (!developerMode) return;
+      const idx = codeSnippets.length + 1;
+      const newSnippet = {
+        id: `code_${Date.now()}_${idx}`,
+        title: "NAME",
+        description: "Small description...",
+        code: "open\n\tshowln Hello!\nclose"
+      };
+      codeSnippets.push(newSnippet);
+      saveCodeSnippetsToStorage();
+      editingSnippetId = newSnippet.id;
+      renderCodesLibrary();
+    });
+
+    resetSnippetsBtn.addEventListener("click", () => {
+      if (!developerMode) return;
+      if (!window.confirm("Reset all items back to defaults?")) return;
+      codeSnippets = structuredClone(DEFAULT_CODE_SNIPPETS);
+      editingSnippetId = null;
+      saveCodeSnippetsToStorage();
+      renderCodesLibrary();
+    });
+
+    /* Documentation Tab (<reset>, <title>, <bold>, <italic>, <box>, <rainbow>, and colors; optional spaces inside <>) */
+    function resolveDocColor(rawTag) {
+      const cleaned = rawTag.trim().toLowerCase();
+      if (NAMED_DOC_COLORS[cleaned]) {
+        return NAMED_DOC_COLORS[cleaned];
+      }
+      if (/^#[0-9a-f]{3,8}$/i.test(cleaned)) {
+        return cleaned;
+      }
+      if (typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("color", cleaned)) {
+        return cleaned;
+      }
+      return null;
+    }
+
+    function renderFormattedDocHtml(rawText) {
+      const state = {
+        bold: false,
+        italic: false,
+        box: false,
+        title: false,
+        rainbow: false,
+        color: null
+      };
+      let html = "";
+      let openSpan = false;
+
+      function closeActiveSpan() {
+        if (openSpan) {
+          html += "</span>";
+          openSpan = false;
+        }
+      }
+
+      function reopenActiveSpan() {
+        closeActiveSpan();
+        const classes = [];
+        const styles = [];
+
+        if (state.box) {
+          classes.push("doc-tag-box");
+        }
+        if (state.bold) {
+          styles.push("font-weight:700");
+        }
+        if (state.italic) {
+          styles.push("font-style:italic");
+        }
+
+        if (state.title) {
+          classes.push("doc-tag-title");
+        } else if (state.rainbow) {
+          classes.push("doc-tag-rainbow");
+        } else if (state.color) {
+          styles.push(`color:${state.color}`);
+        }
+
+        if (classes.length > 0 || styles.length > 0) {
+          const clsAttr = classes.length ? ` class="${classes.join(" ")}"` : "";
+          const styleAttr = styles.length ? ` style="${styles.join(";")}"` : "";
+          html += `<span${clsAttr}${styleAttr}>`;
+          openSpan = true;
+        }
+      }
+
+      const tokenRegex = /<([^<>\r\n]+)>|[^<]+|</g;
+      for (const match of (rawText || "").matchAll(tokenRegex)) {
+        if (match[1] !== undefined) {
+          const tagName = match[1].trim().toLowerCase();
+          if (tagName === "reset") {
+            state.bold = false;
+            state.italic = false;
+            state.box = false;
+            state.title = false;
+            state.rainbow = false;
+            state.color = null;
+            closeActiveSpan();
+          } else if (tagName === "title") {
+            state.title = true;
+            state.rainbow = false;
+            state.color = null;
+            reopenActiveSpan();
+          } else if (tagName === "rainbow") {
+            state.rainbow = true;
+            state.title = false;
+            state.color = null;
+            reopenActiveSpan();
+          } else if (tagName === "bold") {
+            state.bold = true;
+            reopenActiveSpan();
+          } else if (tagName === "italic") {
+            state.italic = true;
+            reopenActiveSpan();
+          } else if (tagName === "box") {
+            state.box = true;
+            reopenActiveSpan();
+          } else {
+            const resolvedColor = resolveDocColor(tagName);
+            if (resolvedColor) {
+              state.color = resolvedColor;
+              state.title = false;
+              state.rainbow = false;
+              reopenActiveSpan();
+            } else {
+              html += escapeHtml(match[0]);
+            }
+          }
+        } else {
+          html += escapeHtml(match[0]);
+        }
+      }
+
+      closeActiveSpan();
+      return html;
+    }
+
+    function renderDocumentationView() {
+      docToolbarEl.style.display = developerMode ? "flex" : "none";
+      if (!developerMode) {
+        isEditingDoc = false;
+      }
+
+      if (developerMode && isEditingDoc) {
+        docDisplayEl.style.display = "none";
+        docEditorEl.style.display = "block";
+        docEditorEl.value = docText;
+        editDocBtn.style.display = "none";
+        saveDocBtn.style.display = "inline-block";
+        cancelDocBtn.style.display = "inline-block";
+      } else {
+        docDisplayEl.style.display = "block";
+        docEditorEl.style.display = "none";
+        docDisplayEl.innerHTML = renderFormattedDocHtml(docText);
+        editDocBtn.style.display = "inline-block";
+        saveDocBtn.style.display = "none";
+        cancelDocBtn.style.display = "none";
+      }
+    }
+
+    editDocBtn.addEventListener("click", () => {
+      if (!developerMode) return;
+      isEditingDoc = true;
+      renderDocumentationView();
+      docEditorEl.focus();
+    });
+
+    saveDocBtn.addEventListener("click", () => {
+      if (!developerMode) return;
+      docText = docEditorEl.value;
+      isEditingDoc = false;
+      saveDocTextToStorage();
+      renderDocumentationView();
+    });
+
+    cancelDocBtn.addEventListener("click", () => {
+      isEditingDoc = false;
+      renderDocumentationView();
+    });
+
+    /* List Tab Grid */
+    function renderListView() {
+      listToolbarEl.style.display = developerMode ? "flex" : "none";
+      if (!developerMode) {
+        editingListItemId = null;
+      }
+
+      listGridEl.innerHTML = "";
+      listItems.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "code-card";
+
+        if (developerMode && editingListItemId === item.id) {
+          const editBox = document.createElement("div");
+          editBox.className = "snippet-edit-box";
+
+          const titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.className = "snippet-input";
+          titleInput.value = item.title;
+          titleInput.placeholder = "NAME";
+
+          const descInput = document.createElement("input");
+          descInput.type = "text";
+          descInput.className = "snippet-input";
+          descInput.value = item.description;
+          descInput.placeholder = "Small description...";
+
+          const textArea = document.createElement("textarea");
+          textArea.className = "snippet-textarea";
+          textArea.value = item.text || "";
+          textArea.spellcheck = false;
+          attachTabSupportToTextarea(textArea);
+
+          const btnRow = document.createElement("div");
+          btnRow.style.display = "flex";
+          btnRow.style.gap = "8px";
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "card-pill-btn";
+          saveBtn.textContent = "save";
+          saveBtn.addEventListener("click", () => {
+            item.title = titleInput.value.trim() || "NAME";
+            item.description = descInput.value.trim();
+            item.text = textArea.value;
+            editingListItemId = null;
+            saveListItemsToStorage();
+            renderListView();
+          });
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "card-pill-btn small-dev";
+          cancelBtn.textContent = "cancel";
+          cancelBtn.addEventListener("click", () => {
+            editingListItemId = null;
+            renderListView();
+          });
+
+          btnRow.appendChild(saveBtn);
+          btnRow.appendChild(cancelBtn);
+          editBox.appendChild(titleInput);
+          editBox.appendChild(descInput);
+          editBox.appendChild(textArea);
+          editBox.appendChild(btnRow);
+          card.appendChild(editBox);
+        } else {
+          const headWrap = document.createElement("div");
+          headWrap.className = "code-card-head";
+
+          const nameEl = document.createElement("h3");
+          nameEl.className = "code-card-title";
+          nameEl.textContent = item.title;
+
+          const descEl = document.createElement("p");
+          descEl.className = "code-card-desc";
+          descEl.textContent = item.description;
+
+          headWrap.appendChild(nameEl);
+          headWrap.appendChild(descEl);
+
+          const footerWrap = document.createElement("div");
+          footerWrap.className = "code-card-footer";
+
+          const mainBtns = document.createElement("div");
+          mainBtns.className = "code-main-btns";
+
+          const moreBtn = document.createElement("button");
+          moreBtn.type = "button";
+          moreBtn.className = "card-pill-btn";
+          moreBtn.textContent = "more";
+          moreBtn.addEventListener("click", () => {
+            openListMoreModal(item);
+          });
+
+          mainBtns.appendChild(moreBtn);
+          footerWrap.appendChild(mainBtns);
+
+          if (developerMode) {
+            const devBtns = document.createElement("div");
+            devBtns.className = "code-dev-btns";
+
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "card-pill-btn small-dev";
+            editBtn.textContent = "edit";
+            editBtn.addEventListener("click", () => {
+              editingListItemId = item.id;
+              renderListView();
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "card-pill-btn small-dev";
+            delBtn.textContent = "delete";
+            delBtn.addEventListener("click", () => {
+              listItems = listItems.filter((x) => x.id !== item.id);
+              saveListItemsToStorage();
+              renderListView();
+            });
+
+            devBtns.appendChild(editBtn);
+            devBtns.appendChild(delBtn);
+            footerWrap.appendChild(devBtns);
+          }
+
+          card.appendChild(headWrap);
+          card.appendChild(footerWrap);
+        }
+
+        listGridEl.appendChild(card);
+      });
+    }
+
+    addListItemBtn.addEventListener("click", () => {
+      if (!developerMode) return;
+      const idx = listItems.length + 1;
+      const newItem = {
+        id: `list_${Date.now()}_${idx}`,
+        title: "NAME",
+        description: "Small description...",
+        text: ""
+      };
+      listItems.push(newItem);
+      saveListItemsToStorage();
+      editingListItemId = newItem.id;
+      renderListView();
+    });
+
+    /* Mode Toggle */
+    devModeBtn.addEventListener("click", () => {
+      developerMode = !developerMode;
+      devModeBtn.textContent = developerMode ? "ON" : "OFF";
+      devModeBtn.classList.toggle("on", developerMode);
+      editingItem = null;
+
+      if (!developerMode && highlightedItem && highlightedItem.path[0] === "iris") {
+        const fallbackFiles = collectAllFilePaths([homeFolder], []);
+        if (fallbackFiles.length > 0) {
+          const nextFile = ["home", ...fallbackFiles[0]];
+          highlightedItem = { kind: "file", path: nextFile };
+          loadFileIntoEditor(nextFile);
+        }
+      }
+
+      if (!developerMode && snippetModalEl.classList.contains("open")) {
+        closeSnippetMoreModal();
+      }
+
+      updateEditorReadonlyState();
+      renderTree();
+      renderCodesLibrary();
+      renderDocumentationView();
+      renderListView();
+    });
+
+    function updateEditorReadonlyState() {
+      const readOnly = !canModifyPath(getActiveFilePath());
+      codeEditorEl.readOnly = readOnly;
+      codeEditorEl.style.caretColor = "transparent";
+      if (readOnly) hideCommandHints();
+    }
+
+    /* Tree Helpers */
+    function getNodeByPath(pathParts, list = getRootItems()) {
+      let currentList = list;
+      let node = null;
+      for (const part of pathParts) {
+        node = currentList.find((item) => item.name === part) || null;
+        if (!node) return null;
+        currentList = node.type === "folder" ? node.children : [];
+      }
+      return node;
+    }
+
+    function getParentListByPath(pathParts) {
+      if (pathParts.length <= 1) return getRootItems();
+      const parentNode = getNodeByPath(pathParts.slice(0, -1));
+      return parentNode && parentNode.type === "folder" ? parentNode.children : null;
+    }
+
+    function getSelectedFile() {
+      const node = getNodeByPath(getActiveFilePath());
+      return node && node.type === "file" ? node : null;
+    }
+
+    function collectAllFilePaths(items = getRootItems(), prefix = []) {
+      const paths = [];
+      for (const item of items) {
+        const nextPath = [...prefix, item.name];
+        if (item.type === "file") {
+          paths.push(nextPath);
+        } else if (item.type === "folder") {
+          paths.push(...collectAllFilePaths(item.children, nextPath));
+        }
+      }
+      return paths;
+    }
+
+    function ensureValidSelectionAfterRemoval() {
+      if (highlightedItem) {
+        const node = getNodeByPath(highlightedItem.path);
+        if (node && node.type === highlightedItem.kind) return;
+      }
+      const allFiles = collectAllFilePaths();
+      if (allFiles.length > 0) {
+        highlightedItem = { kind: "file", path: allFiles[0] };
+        loadFileIntoEditor(allFiles[0]);
+      }
+    }
+
+    function isPathPrefix(prefixPath, fullPath) {
+      if (prefixPath.length > fullPath.length) return false;
+      return prefixPath.every((seg, i) => fullPath[i] === seg);
+    }
+
+    function downloadFileAtPath(filePath) {
+      const fileNode = getNodeByPath(filePath, [irisLibFolder, homeFolder]);
+      if (!fileNode || fileNode.type !== "file") return;
+
+      const isCurrentlyOpen =
+        highlightedItem &&
+        highlightedItem.kind === "file" &&
+        highlightedItem.path.join("/") === filePath.join("/");
+      const textContent = isCurrentlyOpen ? codeEditorEl.value : fileNode.content;
+
+      const blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileNode.name;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function serializeFolderForDownload(folderNode, folderPath) {
+      const isActiveOpen = (childPath) =>
+        highlightedItem &&
+        highlightedItem.kind === "file" &&
+        highlightedItem.path.join("/") === childPath.join("/");
+
+      return {
+        type: "folder",
+        name: folderNode.name,
+        path: folderPath.join("/"),
+        exportedAt: new Date().toISOString(),
+        children: (folderNode.children || []).map((child) => {
+          const childPath = [...folderPath, child.name];
+          if (child.type === "folder") {
+            return serializeFolderForDownload(child, childPath);
+          }
+          return {
+            type: "file",
+            name: child.name,
+            path: childPath.join("/"),
+            content: isActiveOpen(childPath) ? codeEditorEl.value : (child.content || "")
+          };
+        })
+      };
+    }
+
+    function downloadFolderAtPath(folderPath) {
+      const folderNode = getNodeByPath(folderPath, [irisLibFolder, homeFolder]);
+      if (!folderNode || folderNode.type !== "folder") return;
+
+      const payload = serializeFolderForDownload(folderNode, folderPath);
+      const jsonText = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${folderNode.name}.iris-folder.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function startInlineRename(itemPath, isFolder) {
+      if (!canModifyPath(itemPath)) return;
+      if (isFolder && itemPath.length === 1 && (itemPath[0] === "home" || itemPath[0] === "iris")) {
+        window.alert(`The "${itemPath[0]}" folder cannot be renamed.`);
+        return;
+      }
+      editingItem = { kind: isFolder ? "folder" : "file", path: itemPath, isNew: false };
+      renderTree();
+    }
+
+    function commitInlineName(itemPath, isFolder, rawInput, isNew = false) {
+      const parentList = getParentListByPath(itemPath);
+      if (!parentList) {
+        editingItem = null;
+        renderTree();
+        return;
+      }
+
+      const oldName = itemPath[itemPath.length - 1];
+      const targetNode = parentList.find(
+        (item) => item.name === oldName && item.type === (isFolder ? "folder" : "file")
+      );
+      if (!targetNode) {
+        editingItem = null;
+        renderTree();
+        return;
+      }
+
+      let proposed = (rawInput || "").trim();
+      if (!proposed) {
+        if (isNew) {
+          const idx = parentList.indexOf(targetNode);
+          if (idx !== -1) parentList.splice(idx, 1);
+          persistTreeForPath(itemPath);
+          ensureValidSelectionAfterRemoval();
+        }
+        editingItem = null;
+        renderTree();
+        return;
+      }
+
+      if (!isFolder && !/\.(iris|txt)$/i.test(proposed)) {
+        proposed += ".iris";
+      }
+
+      if (proposed === oldName) {
+        editingItem = null;
+        if (isNew && !isFolder) {
+          highlightedItem = { kind: "file", path: itemPath };
+          loadFileIntoEditor(itemPath);
+        }
+        persistTreeForPath(itemPath);
+        renderTree();
+        return;
+      }
+
+      if (parentList.some((item) => item !== targetNode && item.name === proposed)) {
+        window.alert(`An item named "${proposed}" already exists in this folder.`);
+        if (isNew) {
+          const idx = parentList.indexOf(targetNode);
+          if (idx !== -1) parentList.splice(idx, 1);
+          persistTreeForPath(itemPath);
+          ensureValidSelectionAfterRemoval();
+        }
+        editingItem = null;
+        renderTree();
+        return;
+      }
+
+      targetNode.name = proposed;
+      const nextPath = [...itemPath.slice(0, -1), proposed];
+
+      if (highlightedItem && isPathPrefix(itemPath, highlightedItem.path)) {
+        highlightedItem = {
+          kind: highlightedItem.kind,
+          path: [...nextPath, ...highlightedItem.path.slice(itemPath.length)]
+        };
+        if (!isFolder && highlightedItem.kind === "file") {
+          activeFileNameEl.textContent = proposed;
+          saveActiveFilePathToStorage(highlightedItem.path);
+        }
+      }
+
+      if (isNew && !isFolder) {
+        highlightedItem = { kind: "file", path: nextPath };
+        loadFileIntoEditor(nextPath);
+      }
+
+      editingItem = null;
+      persistTreeForPath(nextPath);
+      renderTree();
+    }
+
+    function deleteFileAtPath(filePath) {
+      if (!canModifyPath(filePath)) return;
+      const allFiles = collectAllFilePaths();
+      if (allFiles.length <= 1) {
+        window.alert("Keep at least one file in the project.");
+        return;
+      }
+
+      const parentList = getParentListByPath(filePath);
+      if (!parentList) return;
+      const targetName = filePath[filePath.length - 1];
+      const idx = parentList.findIndex((item) => item.type === "file" && item.name === targetName);
+      if (idx === -1) return;
+
+      if (editingItem && editingItem.path.join("/") === filePath.join("/")) {
+        editingItem = null;
+      }
+
+      parentList.splice(idx, 1);
+      persistTreeForPath(filePath);
+      ensureValidSelectionAfterRemoval();
+      renderTree();
+    }
+
+    function deleteFolderAtPath(folderPath) {
+      if (!canModifyPath(folderPath)) return;
+      if (folderPath.length === 1 && (folderPath[0] === "home" || folderPath[0] === "iris")) {
+        window.alert(`The "${folderPath[0]}" folder cannot be deleted.`);
+        return;
+      }
+
+      const folderNode = getNodeByPath(folderPath);
+      if (!folderNode || folderNode.type !== "folder") return;
+
+      if (folderNode.children.length > 0) {
+        const ok = window.confirm(
+          `The folder "${folderNode.name}" is not empty. Delete it and everything inside it?`
+        );
+        if (!ok) return;
+      }
+
+      const parentList = getParentListByPath(folderPath);
+      if (!parentList) return;
+      const targetName = folderPath[folderPath.length - 1];
+      const idx = parentList.findIndex((item) => item.type === "folder" && item.name === targetName);
+      if (idx === -1) return;
+
+      if (editingItem && isPathPrefix(folderPath, editingItem.path)) {
+        editingItem = null;
+      }
+
+      parentList.splice(idx, 1);
+      persistTreeForPath(folderPath);
+      ensureValidSelectionAfterRemoval();
+      renderTree();
+    }
+
+    function moveItemToFolder(dragged, targetFolderPath) {
+      if (!dragged || !targetFolderPath) return;
+      if (!canModifyPath(dragged.path) || !canModifyPath(targetFolderPath)) return;
+
+      const sourcePath = dragged.path;
+      const sourceDir = sourcePath.slice(0, -1);
+
+      if (sourceDir.join("/") === targetFolderPath.join("/")) return;
+
+      if (dragged.kind === "folder") {
+        if (sourcePath.length === 1 && (sourcePath[0] === "home" || sourcePath[0] === "iris")) {
+          return;
+        }
+        if (isPathPrefix(sourcePath, targetFolderPath)) {
+          window.alert("Cannot move a folder into itself or its own subfolder.");
+          return;
+        }
+      }
+
+      const sourceParentList = getParentListByPath(sourcePath);
+      const targetFolderNode = getNodeByPath(targetFolderPath);
+      if (!sourceParentList || !targetFolderNode || targetFolderNode.type !== "folder") return;
+
+      const itemName = sourcePath[sourcePath.length - 1];
+      const expectedType = dragged.kind;
+      const srcIdx = sourceParentList.findIndex((item) => item.type === expectedType && item.name === itemName);
+      if (srcIdx === -1) return;
+
+      if (targetFolderNode.children.some((item) => item.name === itemName)) {
+        window.alert(`An item named "${itemName}" already exists in "${targetFolderNode.name}".`);
+        return;
+      }
+
+      const [movedItem] = sourceParentList.splice(srcIdx, 1);
+      targetFolderNode.open = true;
+      targetFolderNode.children.push(movedItem);
+
+      const newItemPath = [...targetFolderPath, itemName];
+      if (highlightedItem && isPathPrefix(sourcePath, highlightedItem.path)) {
+        highlightedItem = {
+          kind: highlightedItem.kind,
+          path: [...newItemPath, ...highlightedItem.path.slice(sourcePath.length)]
+        };
+        if (highlightedItem.kind === "file") {
+          saveActiveFilePathToStorage(highlightedItem.path);
+        }
+      }
+
+      persistTreeForPath(sourcePath);
+      persistTreeForPath(newItemPath);
+
+      renderTree();
+    }
+
+    function attachInlineInputBehavior(inputEl, fullPath, isFolder, isNew, defaultValue) {
+      let settled = false;
+      inputEl.value = defaultValue;
+
+      function finish(commit) {
+        if (settled) return;
+        settled = true;
+        if (commit) {
+          commitInlineName(fullPath, isFolder, inputEl.value, isNew);
+        } else {
+          commitInlineName(fullPath, isFolder, isNew ? "" : defaultValue, isNew);
+        }
+      }
+
+      inputEl.addEventListener("keydown", (e) => {
+        e.stopPropagation();
+        if (e.key === "Enter") {
+          e.preventDefault();
+          finish(true);
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          finish(false);
+        }
+      });
+
+      inputEl.addEventListener("blur", () => {
+        finish(true);
+      });
+
+      requestAnimationFrame(() => {
+        inputEl.focus();
+        const dotIdx = defaultValue.lastIndexOf(".");
+        if (!isFolder && dotIdx > 0) {
+          inputEl.setSelectionRange(0, dotIdx);
+        } else {
+          inputEl.select();
+        }
+      });
+    }
+
+    function renderTree() {
+      fileTreeEl.innerHTML = "";
+
+      function buildItems(items, parentPath, containerUl) {
+        items.forEach((item) => {
+          const fullPath = [...parentPath, item.name];
+          const editable = canModifyPath(fullPath);
+          const isEditingThis =
+            editingItem &&
+            editingItem.kind === item.type &&
+            editingItem.path.join("/") === fullPath.join("/");
+          const li = document.createElement("li");
+
+          if (item.type === "folder") {
+            const isProtectedTopFolder =
+              fullPath.length === 1 && (fullPath[0] === "home" || fullPath[0] === "iris");
+            const canDragFolder = editable && !isProtectedTopFolder && !isEditingThis;
+            const isHighlighted =
+              highlightedItem &&
+              highlightedItem.kind === "folder" &&
+              highlightedItem.path.join("/") === fullPath.join("/");
+
+            const row = document.createElement("div");
+            row.className =
+              "tree-folder-row" +
+              (canDragFolder ? " movable" : "") +
+              (isHighlighted ? " selected" : "");
+
+            if (canDragFolder) {
+              row.draggable = true;
+              row.addEventListener("dragstart", (e) => {
+                e.stopPropagation();
+                draggedItem = { kind: "folder", path: fullPath };
+                if (e.dataTransfer) {
+                  e.dataTransfer.effectAllowed = "move";
+                  e.dataTransfer.setData("text/plain", fullPath.join("/"));
+                }
+              });
+              row.addEventListener("dragend", () => {
+                draggedItem = null;
+                document.querySelectorAll(".tree-folder-row.drag-over").forEach((el) => {
+                  el.classList.remove("drag-over");
+                });
+              });
+            }
+
+            const labelWrap = document.createElement("div");
+            labelWrap.className = "tree-folder-label";
+            const folderIconSpan = document.createElement("span");
+            folderIconSpan.textContent = item.open ? "📂" : "📁";
+            labelWrap.appendChild(folderIconSpan);
+
+            if (isEditingThis) {
+              const input = document.createElement("input");
+              input.type = "text";
+              input.className = "inline-rename-input";
+              input.addEventListener("click", (e) => e.stopPropagation());
+              attachInlineInputBehavior(input, fullPath, true, Boolean(editingItem.isNew), item.name);
+              labelWrap.appendChild(input);
+            } else {
+              const nameSpan = document.createElement("span");
+              nameSpan.textContent = item.name;
+              labelWrap.appendChild(nameSpan);
+              labelWrap.addEventListener("click", () => {
+                item.open = !item.open;
+                highlightedItem = { kind: "folder", path: fullPath };
+                persistTreeForPath(fullPath);
+                renderTree();
+              });
+            }
+
+            row.addEventListener("dragover", (e) => {
+              if (!draggedItem || !editable) return;
+              if (draggedItem.kind === "folder" && isPathPrefix(draggedItem.path, fullPath)) return;
+              e.preventDefault();
+              e.stopPropagation();
+              row.classList.add("drag-over");
+            });
+
+            row.addEventListener("dragleave", (e) => {
+              e.stopPropagation();
+              row.classList.remove("drag-over");
+            });
+
+            row.addEventListener("drop", (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              row.classList.remove("drag-over");
+              if (draggedItem && editable) {
+                moveItemToFolder(draggedItem, fullPath);
+                draggedItem = null;
+              }
+            });
+
+            row.appendChild(labelWrap);
+
+            const folderActions = document.createElement("div");
+            folderActions.className = "item-actions";
+
+            const dlFolderBtn = document.createElement("button");
+            dlFolderBtn.type = "button";
+            dlFolderBtn.className = "icon-action-btn dl-btn";
+            dlFolderBtn.title = `Download folder ${item.name}`;
+            dlFolderBtn.textContent = "↓";
+            dlFolderBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              downloadFolderAtPath(fullPath);
+            });
+            folderActions.appendChild(dlFolderBtn);
+
+            if (canDragFolder) {
+              const renFolderBtn = document.createElement("button");
+              renFolderBtn.type = "button";
+              renFolderBtn.className = "icon-action-btn rename-btn";
+              renFolderBtn.title = `Rename folder ${item.name}`;
+              renFolderBtn.textContent = "✎";
+              renFolderBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                startInlineRename(fullPath, true);
+              });
+
+              const delFolderBtn = document.createElement("button");
+              delFolderBtn.type = "button";
+              delFolderBtn.className = "icon-action-btn del-btn";
+              delFolderBtn.title = `Delete folder ${item.name}`;
+              delFolderBtn.textContent = "×";
+              delFolderBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                deleteFolderAtPath(fullPath);
+              });
+
+              folderActions.appendChild(renFolderBtn);
+              folderActions.appendChild(delFolderBtn);
+            }
+
+            row.appendChild(folderActions);
+            li.appendChild(row);
+
+            if (item.open) {
+              const childUl = document.createElement("ul");
+              childUl.className = "tree-children";
+              buildItems(item.children, fullPath, childUl);
+              li.appendChild(childUl);
+            }
+          } else {
+            const isHighlighted =
+              highlightedItem &&
+              highlightedItem.kind === "file" &&
+              highlightedItem.path.join("/") === fullPath.join("/");
+            const isTxt = item.name.toLowerCase().endsWith(".txt");
+
+            const row = document.createElement("div");
+            row.className =
+              "tree-file-row" +
+              (!editable ? " readonly" : "") +
+              (isHighlighted ? " selected" : "");
+            row.draggable = editable && !isEditingThis;
+
+            if (editable && !isEditingThis) {
+              row.addEventListener("dragstart", (e) => {
+                e.stopPropagation();
+                draggedItem = { kind: "file", path: fullPath };
+                if (e.dataTransfer) {
+                  e.dataTransfer.effectAllowed = "move";
+                  e.dataTransfer.setData("text/plain", fullPath.join("/"));
+                }
+              });
+
+              row.addEventListener("dragend", () => {
+                draggedItem = null;
+                document.querySelectorAll(".tree-folder-row.drag-over").forEach((el) => {
+                  el.classList.remove("drag-over");
+                });
+              });
+            }
+
+            const mainWrap = document.createElement("div");
+            mainWrap.className = "tree-file-main";
+            mainWrap.innerHTML = renderFileIcon(item.name);
+
+            if (isEditingThis) {
+              const input = document.createElement("input");
+              input.type = "text";
+              input.className = "inline-rename-input";
+              input.addEventListener("click", (e) => e.stopPropagation());
+              attachInlineInputBehavior(input, fullPath, false, Boolean(editingItem.isNew), item.name);
+              mainWrap.appendChild(input);
+            } else {
+              const labelSpan = document.createElement("span");
+              labelSpan.className = "tree-file-label" + (isTxt ? " txt-file" : "");
+              labelSpan.textContent = item.name;
+              mainWrap.addEventListener("click", () => {
+                highlightedItem = { kind: "file", path: fullPath };
+                saveActiveFilePathToStorage(fullPath);
+                loadFileIntoEditor(fullPath);
+                renderTree();
+              });
+              mainWrap.appendChild(labelSpan);
+            }
+
+            const actions = document.createElement("div");
+            actions.className = "item-actions";
+
+            const dlFileBtn = document.createElement("button");
+            dlFileBtn.type = "button";
+            dlFileBtn.className = "icon-action-btn dl-btn";
+            dlFileBtn.title = `Download ${item.name}`;
+            dlFileBtn.textContent = "↓";
+            dlFileBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              downloadFileAtPath(fullPath);
+            });
+
+            actions.appendChild(dlFileBtn);
+
+            if (editable) {
+              const renFileBtn = document.createElement("button");
+              renFileBtn.type = "button";
+              renFileBtn.className = "icon-action-btn rename-btn";
+              renFileBtn.title = `Rename ${item.name}`;
+              renFileBtn.textContent = "✎";
+              renFileBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                startInlineRename(fullPath, false);
+              });
+
+              const delBtn = document.createElement("button");
+              delBtn.type = "button";
+              delBtn.className = "icon-action-btn del-btn";
+              delBtn.title = `Delete ${item.name}`;
+              delBtn.textContent = "×";
+              delBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                deleteFileAtPath(fullPath);
+              });
+
+              actions.appendChild(renFileBtn);
+              actions.appendChild(delBtn);
+            }
+
+            row.appendChild(mainWrap);
+            row.appendChild(actions);
+            li.appendChild(row);
+          }
+
+          containerUl.appendChild(li);
+        });
+      }
+
+      buildItems(getRootItems(), [], fileTreeEl);
+    }
+
+    function loadFileIntoEditor(filePath = getActiveFilePath()) {
+      hideCommandHints();
+      const node = getNodeByPath(filePath, [irisLibFolder, homeFolder]);
+      if (!node || node.type !== "file") return;
+      activeFileNameEl.textContent = node.name;
+      codeEditorEl.value = node.content;
+      undoStack.length = 0;
+      redoStack.length = 0;
+      pushHistorySnapshot(true);
+      updateEditorReadonlyState();
+      codeEditorEl.scrollTop = 0;
+      codeEditorEl.scrollLeft = 0;
+      updateLineNumbers();
+      renderHighlight();
+      highlightLayerEl.scrollTop = 0;
+      highlightLayerEl.scrollLeft = 0;
+      lineNumbersEl.scrollTop = 0;
+      if (findReplaceBarEl.classList.contains("open")) {
+        computeFindMatches();
+      }
+    }
+
+    function updateLineNumbers() {
+      const lines = codeEditorEl.value.split("\n").length;
+      let nums = "";
+      for (let i = 1; i <= lines; i++) {
+        nums += `${i}.\n`;
+      }
+      lineNumbersEl.textContent = nums;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function extractPrismDefsFromSource(sourceText, visitedFiles = new Set(), fileKey = "") {
+      if (fileKey) {
+        if (visitedFiles.has(fileKey)) return [];
+        visitedFiles.add(fileKey);
+      }
+
+      const defs = [];
+      const lines = (sourceText || "").split(/\r?\n/);
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        const importMatch = trimmed.match(/^import\s+([A-Za-z0-9_.-]+)\s*$/i);
+        if (importMatch) {
+          const resolved = resolveImportFile(importMatch[1]);
+          if (resolved && !visitedFiles.has(resolved.key)) {
+            defs.push(...extractPrismDefsFromSource(resolved.content, visitedFiles, resolved.key));
+          }
+          continue;
+        }
+
+        const prismMatch = trimmed.match(/^prism\s+([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*)(?:\s+(.*))?$/i);
+        if (prismMatch) {
+          defs.push({
+            name: prismMatch[1],
+            params: (prismMatch[2] || "").trim()
+          });
+        }
+      }
+
+      return defs;
+    }
+
+    function getAvailablePrismDefs() {
+      const activePath = getActiveFilePath().join("/");
+      const currentSource = codeEditorEl.value;
+      const defs = extractPrismDefsFromSource(currentSource, new Set(), activePath);
+      const seen = new Set();
+      return defs.filter((def) => {
+        const key = def.name.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function collectImportableModules() {
+      const modules = [];
+      const searchRoots = [homeFolder, irisLibFolder];
+
+      function walk(items, rootName, folderSegments) {
+        for (const item of items) {
+          if (item.type === "folder") {
+            walk(item.children, rootName, [...folderSegments, item.name]);
+          } else if (item.type === "file" && item.name.toLowerCase().endsWith(".iris")) {
+            const stem = item.name.slice(0, -5);
+            const modulePath = [rootName, ...folderSegments, stem].join(".");
+            modules.push({
+              label: modulePath,
+              meta: `${[rootName, ...folderSegments, item.name].join("/")}`
+            });
+          }
+        }
+      }
+
+      for (const root of searchRoots) {
+        walk(root.children, root.name, []);
+      }
+      return modules;
+    }
+
+    function getActivePopupContext() {
+      const start = codeEditorEl.selectionStart ?? 0;
+      const end = codeEditorEl.selectionEnd ?? 0;
+      if (start !== end) return null;
+
+      const textBefore = codeEditorEl.value.slice(0, start);
+      const lineStart = textBefore.lastIndexOf("\n") + 1;
+      const currentLineBeforeCaret = textBefore.slice(lineStart);
+
+      const importMatch = currentLineBeforeCaret.match(/^(\s*import\s+)([A-Za-z0-9_.-]*)$/i);
+      if (importMatch) {
+        const prefix = importMatch[2];
+        const lowerPrefix = prefix.toLowerCase();
+        const entries = collectImportableModules().filter((mod) =>
+          mod.label.toLowerCase().startsWith(lowerPrefix)
+        );
+        if (entries.length === 0) return null;
+        return {
+          mode: "import",
+          replaceStart: lineStart + importMatch[1].length,
+          caretPos: start,
+          prefix,
+          entries
+        };
+      }
+
+      const fnCallMatch = currentLineBeforeCaret.match(/^(\s*(?:execute|focus)\s+)([A-Za-z0-9_.]*)$/i);
+      if (fnCallMatch) {
+        const prefix = fnCallMatch[2];
+        const lowerPrefix = prefix.toLowerCase();
+        const prismDefs = getAvailablePrismDefs();
+        const entries = prismDefs
+          .filter((def) => def.name.toLowerCase().startsWith(lowerPrefix))
+          .map((def) => ({
+            label: def.name,
+            meta: def.params || ""
+          }));
+        if (entries.length === 0) return null;
+        return {
+          mode: "function",
+          replaceStart: lineStart + fnCallMatch[1].length,
+          caretPos: start,
+          prefix,
+          entries
+        };
+      }
+
+      const cmdMatch = currentLineBeforeCaret.match(/^(\s*)([A-Za-z_][A-Za-z0-9_]*)$/);
+      if (cmdMatch) {
+        const prefix = cmdMatch[2];
+        const lowerPrefix = prefix.toLowerCase();
+        const entries = ALL_COMMAND_NAMES
+          .filter((cmd) => cmd.startsWith(lowerPrefix))
+          .map((cmd) => ({
+            label: cmd,
+            meta: COMMAND_SIGNATURES[cmd] || ""
+          }));
+        if (entries.length === 0) return null;
+        return {
+          mode: "command",
+          replaceStart: lineStart + cmdMatch[1].length,
+          caretPos: start,
+          prefix,
+          entries
+        };
+      }
+
+      return null;
+    }
+
+    function hideCommandHints() {
+      currentHintEntries = [];
+      selectedHintIndex = 0;
+      commandHintsPopupEl.classList.remove("open");
+      commandHintsPopupEl.innerHTML = "";
+    }
+
+    function applyHintAtIndex(idx, allowNewlineIfArgless = false) {
+      const ctx = getActivePopupContext();
+      const chosenEntry = currentHintEntries[idx];
+      if (!ctx || !chosenEntry) {
+        hideCommandHints();
+        return;
+      }
+
+      pushHistorySnapshot(true);
+
+      let formatted = chosenEntry.label;
+      if (ctx.mode === "command" && ctx.prefix.length > 0 && ctx.prefix === ctx.prefix.toUpperCase()) {
+        formatted = formatted.toUpperCase();
+      }
+
+      const hasNoParams = !chosenEntry.meta || chosenEntry.meta.trim().length === 0;
+      const lineStart = codeEditorEl.value.slice(0, ctx.replaceStart).lastIndexOf("\n") + 1;
+      const linePrefixBeforeFn = codeEditorEl.value.slice(lineStart, ctx.replaceStart);
+      const isExecuteFunctionCall = ctx.mode === "function" && /^\s*execute\s+/i.test(linePrefixBeforeFn);
+
+      let insertText = formatted;
+      if (ctx.mode === "import") {
+        let indent = "";
+        if (settings.autoIndent) {
+          const leadingTabsMatch = linePrefixBeforeFn.match(/^\t*/);
+          indent = leadingTabsMatch ? leadingTabsMatch[0] : "";
+        }
+        insertText = allowNewlineIfArgless ? `${formatted}\n${indent}` : formatted;
+      } else if (allowNewlineIfArgless && hasNoParams && (ctx.mode === "command" || isExecuteFunctionCall)) {
+        let indent = "";
+        if (settings.autoIndent) {
+          const leadingTabsMatch = linePrefixBeforeFn.match(/^\t*/);
+          indent = leadingTabsMatch ? leadingTabsMatch[0] : "";
+        }
+        insertText += `\n${indent}`;
+      } else {
+        insertText += " ";
+      }
+
+      codeEditorEl.setRangeText(insertText, ctx.replaceStart, ctx.caretPos, "end");
+      hideCommandHints();
+      syncEditorVisuals(true);
+      scrollEditorToCaret();
+    }
+
+    function renderCommandHintsPopup() {
+      if (!settings.commandHints || codeEditorEl.readOnly || document.activeElement !== codeEditorEl) {
+        hideCommandHints();
+        return;
+      }
+
+      const ctx = getActivePopupContext();
+      if (!ctx) {
+        hideCommandHints();
+        return;
+      }
+
+      const sameList =
+        ctx.entries.length === currentHintEntries.length &&
+        ctx.entries.every((m, i) => m.label === currentHintEntries[i]?.label);
+
+      currentHintEntries = ctx.entries;
+      if (!sameList) {
+        selectedHintIndex = 0;
+      } else if (selectedHintIndex >= currentHintEntries.length) {
+        selectedHintIndex = 0;
+      }
+
+      const useUpper = ctx.mode === "command" && ctx.prefix.length > 0 && ctx.prefix === ctx.prefix.toUpperCase();
+      commandHintsPopupEl.innerHTML = "";
+
+      let selectedItemEl = null;
+
+      currentHintEntries.forEach((entry, idx) => {
+        const isSelected = idx === selectedHintIndex;
+        const item = document.createElement("div");
+        item.className = "command-hint-item" + (isSelected ? " selected" : "");
+        item.setAttribute("role", "option");
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "command-hint-name";
+        nameSpan.textContent = useUpper ? entry.label.toUpperCase() : entry.label;
+
+        const paramsSpan = document.createElement("span");
+        paramsSpan.className = "command-hint-params";
+        paramsSpan.textContent = entry.meta;
+
+        item.appendChild(nameSpan);
+        item.appendChild(paramsSpan);
+        item.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          applyHintAtIndex(idx, true);
+        });
+        commandHintsPopupEl.appendChild(item);
+
+        if (isSelected) {
+          selectedItemEl = item;
+        }
+      });
+
+      const linesBefore = codeEditorEl.value.slice(0, ctx.caretPos).split("\n");
+      const lineIdx = linesBefore.length - 1;
+      const colChars = linesBefore[lineIdx].length;
+      const rect = codeEditorEl.getBoundingClientRect();
+      const computed = getComputedStyle(codeEditorEl);
+      const lineHeight = parseFloat(computed.lineHeight) || settings.fontSize * 1.55;
+      const padTop = parseFloat(computed.paddingTop) || 6;
+      const padLeft = parseFloat(computed.paddingLeft) || 8;
+      const charWidth = settings.fontSize * 0.6;
+
+      const lineTopScreen = rect.top + padTop + lineIdx * lineHeight - codeEditorEl.scrollTop;
+      const lineBottomScreen = lineTopScreen + lineHeight;
+      const popupHeight = Math.min(190, Math.max(44, currentHintEntries.length * 28 + 10));
+      const margin = 6;
+
+      let y = lineBottomScreen + margin;
+      if (y + popupHeight > window.innerHeight - 8) {
+        const aboveY = lineTopScreen - popupHeight - margin;
+        if (aboveY >= rect.top + 4) {
+          y = aboveY;
+        } else {
+          y = Math.max(rect.top + 4, window.innerHeight - popupHeight - 8);
+        }
+      }
+
+      const popupWidth = Math.min(360, Math.max(180, commandHintsPopupEl.offsetWidth || 220));
+      let x = rect.left + padLeft + colChars * charWidth - codeEditorEl.scrollLeft;
+      const maxLeft = Math.max(rect.left + 4, rect.right - popupWidth - 10);
+      x = Math.min(Math.max(rect.left + 4, x), maxLeft);
+
+      commandHintsPopupEl.style.left = `${x}px`;
+      commandHintsPopupEl.style.top = `${y}px`;
+      commandHintsPopupEl.classList.add("open");
+
+      if (selectedItemEl) {
+        selectedItemEl.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function highlightPrintRest(restText) {
+      const printRegex = /#(?:#|n|b|a|t|\[|\]|\{|\})|[\[\]]|[\{\}]|[^#\[\]\{\}]+|#/g;
+      let out = "";
+      for (const match of restText.matchAll(printRegex)) {
+        const part = match[0];
+        if (part.startsWith("#")) {
+          out += `<span class="hl-hash-cmd">${escapeHtml(part)}</span>`;
+        } else if (part === "[" || part === "]") {
+          out += `<span class="hl-bracket">${escapeHtml(part)}</span>`;
+        } else if (part === "{" || part === "}") {
+          out += `<span class="hl-brace">${escapeHtml(part)}</span>`;
+        } else {
+          out += `<span class="hl-print-text">${escapeHtml(part)}</span>`;
+        }
+      }
+      return out;
+    }
+
+    function highlightPrismLine(leadingTabs, trimmedLeft) {
+      const prismMatch = trimmedLeft.match(/^(prism)(\s+)([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*)(.*)$/i);
+      if (!prismMatch) return null;
+
+      const [, kw, spaceAfterKw, fnName, rest] = prismMatch;
+      let out = `${leadingTabs}<span class="hl-kw-unit">${escapeHtml(kw)}</span>${escapeHtml(spaceAfterKw)}<span class="hl-ident">${escapeHtml(fnName)}</span>`;
+
+      const paramTokenRegex = /&[A-Za-z_][A-Za-z0-9_]*|&|[+-]?\d+|[A-Za-z_][A-Za-z0-9_]*|[\[\]]|[\{\}]|\s+|[^\s&A-Za-z0-9_\[\]\{\}+-]+|[+-]/g;
+      for (const m of rest.matchAll(paramTokenRegex)) {
+        const tok = m[0];
+        if (/^\s+$/.test(tok)) {
+          out += escapeHtml(tok);
+        } else if (tok === "&") {
+          out += `<span class="hl-ref-param">${escapeHtml(tok)}</span>`;
+        } else if (tok.startsWith("&")) {
+          out += `<span class="hl-ref-param">${escapeHtml(tok)}</span>`;
+        } else if (/^[+-]?\d+$/.test(tok)) {
+          out += `<span class="hl-number">${escapeHtml(tok)}</span>`;
+        } else if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(tok)) {
+          out += `<span class="hl-param">${escapeHtml(tok)}</span>`;
+        } else if (tok === "[" || tok === "]") {
+          out += `<span class="hl-bracket">${escapeHtml(tok)}</span>`;
+        } else if (tok === "{" || tok === "}") {
+          out += `<span class="hl-brace">${escapeHtml(tok)}</span>`;
+        } else {
+          out += escapeHtml(tok);
+        }
+      }
+
+      return out;
+    }
+
+    function decodeHtmlEntities(htmlChunk) {
+      const entityMap = {
+        "&amp;": "&",
+        "&lt;": "<",
+        "&gt;": ">",
+        "&quot;": '"',
+        "&#39;": "'"
+      };
+      return htmlChunk.replace(/&(?:amp|lt|gt|quot|#39);/g, (m) => entityMap[m] || m);
+    }
+
+    function injectCaretIntoHighlightedHtml(highlightedHtml, caretColInLine) {
+      const caretHtml = `<span class="purple-caret-bar" aria-hidden="true"></span>`;
+      const targetCol = Math.max(0, caretColInLine);
+      let consumedChars = 0;
+      let inserted = false;
+      let result = "";
+
+      const tagOrTextRegex = /(<[^>]+>)|([^<]+)/g;
+      for (const match of highlightedHtml.matchAll(tagOrTextRegex)) {
+        if (match[1]) {
+          result += match[1];
+          continue;
+        }
+
+        const rawText = decodeHtmlEntities(match[2]);
+        if (inserted) {
+          result += escapeHtml(rawText);
+          continue;
+        }
+
+        const nextConsumed = consumedChars + rawText.length;
+        if (targetCol <= nextConsumed) {
+          const offsetInSegment = targetCol - consumedChars;
+          const before = rawText.slice(0, offsetInSegment);
+          const after = rawText.slice(offsetInSegment);
+          result += `${escapeHtml(before)}${caretHtml}${escapeHtml(after)}`;
+          inserted = true;
+        } else {
+          result += escapeHtml(rawText);
+        }
+        consumedChars = nextConsumed;
+      }
+
+      if (!inserted) {
+        result += caretHtml;
+      }
+      return result;
+    }
+
+    function highlightLine(line, isCurrentLine = false, caretColInLine = null) {
+      const trimmedLeft = line.trimStart();
+      const leadingLen = line.length - trimmedLeft.length;
+      const leadingTabs = escapeHtml(line.slice(0, leadingLen));
+      const trimmedRight = trimmedLeft.trimEnd();
+      const trailingSpace = escapeHtml(trimmedLeft.slice(trimmedRight.length));
+
+      let inner = "";
+      if (trimmedRight.startsWith("%")) {
+        inner = `${leadingTabs}<span class="hl-comment">${escapeHtml(trimmedRight)}</span>${trailingSpace}`;
+      } else {
+        const firstWordMatch = trimmedRight.match(/^([A-Za-z_][A-Za-z0-9_]*)/);
+        if (firstWordMatch) {
+          const firstLower = firstWordMatch[1].toLowerCase();
+          if (PRINT_KEYWORDS.has(firstLower)) {
+            const kw = firstWordMatch[1];
+            const rest = trimmedRight.slice(kw.length);
+            inner = `${leadingTabs}<span class="hl-kw-io">${escapeHtml(kw)}</span>${highlightPrintRest(rest)}${trailingSpace}`;
+          } else if (firstLower === "prism") {
+            const prismHighlighted = highlightPrismLine(leadingTabs, trimmedRight);
+            if (prismHighlighted) inner = `${prismHighlighted}${trailingSpace}`;
+          }
+        }
+
+        if (!inner) {
+          const tokenRegex = /#(?:#|n|b|a|t|\[|\]|\{|\})|&[A-Za-z_][A-Za-z0-9_]*|&|[\[\]]|[\{\}]|[+-]?\d+|[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*|[^\s&#\[\]\{\}+-]+|[+-]|#/g;
+          let out = leadingTabs;
+          let lastIndex = 0;
+
+          for (const match of trimmedRight.matchAll(tokenRegex)) {
+            const token = match[0];
+            const idx = match.index ?? 0;
+
+            if (idx > lastIndex) {
+              out += escapeHtml(trimmedRight.slice(lastIndex, idx));
+            }
+
+            const lower = token.toLowerCase();
+            const kwClass = getKeywordClass(lower);
+            if (token.startsWith("#")) {
+              out += `<span class="hl-hash-cmd">${escapeHtml(token)}</span>`;
+            } else if (token === "&") {
+              out += `<span class="hl-ref-param">${escapeHtml(token)}</span>`;
+            } else if (token.startsWith("&")) {
+              out += `<span class="hl-ref-param">${escapeHtml(token)}</span>`;
+            } else if (token === "[" || token === "]") {
+              out += `<span class="hl-bracket">${escapeHtml(token)}</span>`;
+            } else if (token === "{" || token === "}") {
+              out += `<span class="hl-brace">${escapeHtml(token)}</span>`;
+            } else if (/^[+-]?\d+$/.test(token)) {
+              out += `<span class="hl-number">${escapeHtml(token)}</span>`;
+            } else if (lower === "open" || lower === "close") {
+              out += `<span class="hl-open-close">${escapeHtml(token)}</span>`;
+            } else if (kwClass) {
+              out += `<span class="${kwClass}">${escapeHtml(token)}</span>`;
+            } else if (/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*$/.test(token)) {
+              out += `<span class="hl-ident">${escapeHtml(token)}</span>`;
+            } else {
+              out += escapeHtml(token);
+            }
+
+            lastIndex = idx + token.length;
+          }
+
+          if (lastIndex < trimmedRight.length) {
+            out += escapeHtml(trimmedRight.slice(lastIndex));
+          }
+          inner = `${out}${trailingSpace}`;
+        }
+      }
+
+      if (isCurrentLine && caretColInLine !== null && !codeEditorEl.readOnly) {
+        inner = injectCaretIntoHighlightedHtml(inner, caretColInLine);
+      }
+
+      const lineCls = isCurrentLine ? "hl-line active-line" : "hl-line";
+      return `<span class="${lineCls}">${inner || "&nbsp;"}</span>`;
+    }
+
+    function renderHighlight() {
+      const lines = codeEditorEl.value.split("\n");
+      const caretPos = codeEditorEl.selectionStart ?? codeEditorEl.value.length;
+      const linesBefore = codeEditorEl.value.slice(0, caretPos).split("\n");
+      const currentLineIdx = linesBefore.length - 1;
+      const caretColInLine = linesBefore[currentLineIdx].length;
+      highlightLayerEl.innerHTML =
+        lines.map((ln, idx) =>
+          highlightLine(ln, idx === currentLineIdx, idx === currentLineIdx ? caretColInLine : null)
+        ).join("\n") + "\n";
+    }
+
+    function getCreationTargetFolder() {
+      if (highlightedItem && Array.isArray(highlightedItem.path) && highlightedItem.path.length > 0) {
+        const dirPath = highlightedItem.kind === "folder"
+          ? highlightedItem.path
+          : highlightedItem.path.slice(0, -1);
+
+        if (canModifyPath(dirPath)) {
+          const folderNode = getNodeByPath(dirPath);
+          if (folderNode && folderNode.type === "folder") {
+            return { node: folderNode, path: dirPath };
+          }
+        }
+      }
+      return { node: homeFolder, path: ["home"] };
+    }
+
+    function makeUniqueName(existingItems, baseName) {
+      if (!existingItems.some((x) => x.name === baseName)) return baseName;
+      const dotIdx = baseName.lastIndexOf(".");
+      const stem = dotIdx > 0 ? baseName.slice(0, dotIdx) : baseName;
+      const ext = dotIdx > 0 ? baseName.slice(dotIdx) : "";
+      let counter = 1;
+      while (existingItems.some((x) => x.name === `${stem}_${counter}${ext}`)) {
+        counter++;
+      }
+      return `${stem}_${counter}${ext}`;
+    }
+
+    newFileBtn.addEventListener("click", () => {
+      const target = getCreationTargetFolder();
+      target.node.open = true;
+      const tempName = makeUniqueName(target.node.children, "untitled.iris");
+      target.node.children.push({ type: "file", name: tempName, content: "" });
+      const createdPath = [...target.path, tempName];
+      editingItem = { kind: "file", path: createdPath, isNew: true };
+      persistTreeForPath(createdPath);
+      renderTree();
+    });
+
+    newFolderBtn.addEventListener("click", () => {
+      const target = getCreationTargetFolder();
+      target.node.open = true;
+      const tempFolderName = makeUniqueName(target.node.children, "new_folder");
+      target.node.children.push({ type: "folder", name: tempFolderName, open: true, children: [] });
+      const createdFolderPath = [...target.path, tempFolderName];
+      editingItem = { kind: "folder", path: createdFolderPath, isNew: true };
+      persistTreeForPath(target.path);
+      renderTree();
+    });
+
+    importFileBtn.addEventListener("click", () => {
+      importFileInputEl.value = "";
+      importFileInputEl.click();
+    });
+
+    function mergeImportedFolderNode(parentChildren, rawFolder) {
+      const sanitized = sanitizeTreeNode(rawFolder);
+      if (!sanitized || sanitized.type !== "folder") return null;
+
+      let targetFolder = parentChildren.find(
+        (item) => item.type === "folder" && item.name === sanitized.name
+      );
+
+      if (!targetFolder) {
+        targetFolder = {
+          type: "folder",
+          name: sanitized.name,
+          open: true,
+          children: []
+        };
+        parentChildren.push(targetFolder);
+      } else {
+        targetFolder.open = true;
+      }
+
+      for (const child of sanitized.children) {
+        if (child.type === "folder") {
+          mergeImportedFolderNode(targetFolder.children, child);
+        } else {
+          const existingFile = targetFolder.children.find(
+            (item) => item.type === "file" && item.name === child.name
+          );
+          if (existingFile) {
+            const replace = window.confirm(
+              `"${child.name}" already exists in "${targetFolder.name}". Overwrite it?`
+            );
+            if (replace) existingFile.content = child.content;
+          } else {
+            targetFolder.children.push(child);
+          }
+        }
+      }
+
+      return targetFolder;
+    }
+
+    importFileInputEl.addEventListener("change", async () => {
+      const files = Array.from(importFileInputEl.files || []);
+      if (files.length === 0) return;
+
+      const target = getCreationTargetFolder();
+      target.node.open = true;
+      let lastImportedPath = null;
+
+      for (const file of files) {
+        const rawName = file.name.trim();
+        if (!rawName) continue;
+
+        if (rawName.toLowerCase().endsWith(".json")) {
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            if (parsed && parsed.type === "folder" && Array.isArray(parsed.children)) {
+              const merged = mergeImportedFolderNode(target.node.children, parsed);
+              if (merged) {
+                const mergedPath = [...target.path, merged.name];
+                highlightedItem = { kind: "folder", path: mergedPath };
+                persistTreeForPath(mergedPath);
+                const firstFile = collectAllFilePaths([merged], target.path)[0];
+                if (firstFile) lastImportedPath = firstFile;
+              }
+              continue;
+            }
+          } catch (_) {
+            window.alert(`Could not read "${rawName}" as a valid IRIS folder JSON file.`);
+            continue;
+          }
+        }
+
+        let fileName = rawName;
+        if (!/\.(iris|txt)$/i.test(fileName)) {
+          fileName += ".iris";
+        }
+
+        const content = await file.text();
+        const existing = target.node.children.find(
+          (item) => item.type === "file" && item.name === fileName
+        );
+
+        if (existing) {
+          const replace = window.confirm(
+            `"${fileName}" already exists in "${target.node.name}". Overwrite it?`
+          );
+          if (!replace) continue;
+          existing.content = content;
+        } else {
+          target.node.children.push({
+            type: "file",
+            name: fileName,
+            content
+          });
+        }
+
+        lastImportedPath = [...target.path, fileName];
+        persistTreeForPath(lastImportedPath);
+      }
+
+      if (lastImportedPath) {
+        highlightedItem = { kind: "file", path: lastImportedPath };
+        saveActiveFilePathToStorage(lastImportedPath);
+        loadFileIntoEditor(lastImportedPath);
+      }
+      renderTree();
+    });
+
+    function resolveImportFile(importSpec) {
+      const parts = importSpec.split(".");
+      if (parts.length < 2) return null;
+
+      const rootName = parts[0].toLowerCase();
+      if (rootName !== "home" && rootName !== "iris") {
+        return null;
+      }
+
+      const rest = parts.slice(1);
+      const fileName = `${rest[rest.length - 1]}.iris`;
+      const subFolders = rest.slice(0, -1);
+      const candidatePath = [rootName, ...subFolders, fileName];
+      const searchRoots = [irisLibFolder, homeFolder];
+
+      const node = getNodeByPath(candidatePath, searchRoots);
+      if (node && node.type === "file") {
+        return { content: node.content, key: candidatePath.join("/") };
+      }
+      return null;
+    }
+
+    function expandImports(sourceText, visited = new Set()) {
+      const rawLines = sourceText.split(/\r?\n/);
+      const prepended = [];
+      const remaining = [];
+
+      for (const line of rawLines) {
+        const trimmed = line.trim();
+        const match = trimmed.match(/^import\s+([A-Za-z0-9_.-]+)\s*$/i);
+        if (match) {
+          const spec = match[1];
+          const resolved = resolveImportFile(spec);
+          if (resolved && !visited.has(resolved.key)) {
+            visited.add(resolved.key);
+            prepended.push(expandImports(resolved.content, visited));
+          } else {
+            remaining.push(line);
+          }
+        } else {
+          remaining.push(line);
+        }
+      }
+
+      return [...prepended, ...remaining].filter(Boolean).join("\n");
+    }
+
+    function syncScrollPositions() {
+      highlightLayerEl.scrollTop = codeEditorEl.scrollTop;
+      highlightLayerEl.scrollLeft = codeEditorEl.scrollLeft;
+      lineNumbersEl.scrollTop = codeEditorEl.scrollTop;
+    }
+
+    function scrollEditorToCaret() {
+      const linesBeforeCaret = codeEditorEl.value.slice(0, codeEditorEl.selectionStart).split("\n").length;
+      const lineHeight = parseFloat(getComputedStyle(codeEditorEl).lineHeight) || settings.fontSize * 1.55;
+      const paddingTop = parseFloat(getComputedStyle(codeEditorEl).paddingTop) || 6;
+      const caretBottom = paddingTop + linesBeforeCaret * lineHeight;
+      const visibleBottom = codeEditorEl.scrollTop + codeEditorEl.clientHeight - lineHeight;
+
+      if (caretBottom > visibleBottom) {
+        codeEditorEl.scrollTop = caretBottom - codeEditorEl.clientHeight + lineHeight;
+      }
+      syncScrollPositions();
+    }
+
+    function syncEditorVisuals(recordHistory = true) {
+      const activePath = getActiveFilePath();
+      if (!canModifyPath(activePath)) {
+        const file = getNodeByPath(activePath, [irisLibFolder, homeFolder]);
+        if (file && file.type === "file") {
+          codeEditorEl.value = file.content;
+        }
+        updateLineNumbers();
+        renderHighlight();
+        syncScrollPositions();
+        renderCommandHintsPopup();
+        return;
+      }
+
+      if (recordHistory && !isInitializing) {
+        pushHistorySnapshot(false);
+      }
+
+      const file = getSelectedFile();
+      if (file && !isInitializing) {
+        file.content = codeEditorEl.value;
+        persistTreeForPath(activePath);
+      }
+      updateLineNumbers();
+      renderHighlight();
+      syncScrollPositions();
+      renderCommandHintsPopup();
+      if (findReplaceBarEl.classList.contains("open")) {
+        computeFindMatches();
+      }
+    }
+
+    /* Editor Events */
+    codeEditorEl.addEventListener("input", () => syncEditorVisuals(true));
+    codeEditorEl.addEventListener("click", () => {
+      renderHighlight();
+      renderCommandHintsPopup();
+    });
+    codeEditorEl.addEventListener("keyup", (e) => {
+      if (["Tab", "Enter", "ArrowUp", "ArrowDown", "Escape"].includes(e.key)) return;
+      renderHighlight();
+      renderCommandHintsPopup();
+    });
+    codeEditorEl.addEventListener("scroll", () => {
+      syncScrollPositions();
+      renderCommandHintsPopup();
+    });
+    codeEditorEl.addEventListener("blur", () => {
+      setTimeout(() => {
+        if (document.activeElement !== codeEditorEl) {
+          hideCommandHints();
+        }
+      }, 120);
+    });
+
+    document.addEventListener("selectionchange", () => {
+      if (document.activeElement === codeEditorEl) {
+        renderHighlight();
+        renderCommandHintsPopup();
+      }
+    });
+
+    codeEditorEl.addEventListener("wheel", (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 1 : -1;
+      const nextSize = Math.min(28, Math.max(11, Number((settings.fontSize + delta).toFixed(1))));
+      if (nextSize !== settings.fontSize) {
+        settings.fontSize = nextSize;
+        applyAllSettings();
+      }
+    }, { passive: false });
+
+    codeEditorEl.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === "z" && !e.shiftKey) {
+          e.preventDefault();
+          performUndo();
+          return;
+        }
+        if (k === "y" || (k === "z" && e.shiftKey)) {
+          e.preventDefault();
+          performRedo();
+          return;
+        }
+      }
+
+      if (!canModifyPath(getActiveFilePath())) {
+        if (e.key !== "ArrowUp" && e.key !== "ArrowDown" && e.key !== "ArrowLeft" && e.key !== "ArrowRight" && !e.ctrlKey && !e.metaKey) {
+          e.preventDefault();
+        }
+        return;
+      }
+
+      const hintsVisible = commandHintsPopupEl.classList.contains("open") && currentHintEntries.length > 0;
+
+      if (hintsVisible) {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          selectedHintIndex = (selectedHintIndex + 1) % currentHintEntries.length;
+          renderCommandHintsPopup();
+          return;
+        }
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          selectedHintIndex = (selectedHintIndex - 1 + currentHintEntries.length) % currentHintEntries.length;
+          renderCommandHintsPopup();
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          hideCommandHints();
+          return;
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyHintAtIndex(selectedHintIndex, true);
+          return;
+        }
+        if (e.key === "Tab") {
+          e.preventDefault();
+          if (currentHintEntries.length > 1) {
+            selectedHintIndex = (selectedHintIndex + 1) % currentHintEntries.length;
+            renderCommandHintsPopup();
+          } else {
+            applyHintAtIndex(0, false);
+          }
+          return;
+        }
+      }
+
+      if (e.key === "Tab") {
+        pushHistorySnapshot(true);
+        const start = codeEditorEl.selectionStart;
+        const end = codeEditorEl.selectionEnd;
+        e.preventDefault();
+        codeEditorEl.setRangeText("\t", start, end, "end");
+        syncEditorVisuals(true);
+        scrollEditorToCaret();
+      } else if (e.key === "Enter") {
+        pushHistorySnapshot(true);
+        e.preventDefault();
+        hideCommandHints();
+        const start = codeEditorEl.selectionStart;
+        const end = codeEditorEl.selectionEnd;
+        let indent = "";
+        if (settings.autoIndent) {
+          const textBefore = codeEditorEl.value.slice(0, start);
+          const currentLineStart = textBefore.lastIndexOf("\n") + 1;
+          const currentLine = textBefore.slice(currentLineStart);
+          const leadingTabsMatch = currentLine.match(/^\t*/);
+          indent = leadingTabsMatch ? leadingTabsMatch[0] : "";
+        }
+        codeEditorEl.setRangeText(`\n${indent}`, start, end, "end");
+        syncEditorVisuals(true);
+        scrollEditorToCaret();
+      } else if (e.key === "Backspace") {
+        const start = codeEditorEl.selectionStart;
+        const end = codeEditorEl.selectionEnd;
+        if (settings.autoCloseBrackets && start === end && start > 0) {
+          const prevChar = codeEditorEl.value[start - 1];
+          const nextChar = codeEditorEl.value[start];
+          if ((prevChar === "[" && nextChar === "]") || (prevChar === "{" && nextChar === "}")) {
+            pushHistorySnapshot(true);
+            e.preventDefault();
+            codeEditorEl.setRangeText("", start - 1, start + 1, "end");
+            syncEditorVisuals(true);
+            return;
+          }
+        }
+        setTimeout(() => {
+          renderHighlight();
+          renderCommandHintsPopup();
+        }, 0);
+      } else if (e.key === "Delete") {
+        setTimeout(() => {
+          renderHighlight();
+          renderCommandHintsPopup();
+        }, 0);
+      } else if (settings.autoCloseBrackets && (e.key === "[" || e.key === "{")) {
+        pushHistorySnapshot(true);
+        e.preventDefault();
+        const closing = e.key === "[" ? "]" : "}";
+        const start = codeEditorEl.selectionStart;
+        const end = codeEditorEl.selectionEnd;
+        const selected = codeEditorEl.value.slice(start, end);
+        codeEditorEl.setRangeText(`${e.key}${selected}${closing}`, start, end, "end");
+        codeEditorEl.setSelectionRange(start + 1 + selected.length, start + 1 + selected.length);
+        syncEditorVisuals(true);
+      } else if (settings.autoCloseBrackets && (e.key === "]" || e.key === "}")) {
+        const start = codeEditorEl.selectionStart;
+        const end = codeEditorEl.selectionEnd;
+        if (start === end && codeEditorEl.value[start] === e.key) {
+          e.preventDefault();
+          codeEditorEl.setSelectionRange(start + 1, start + 1);
+          syncEditorVisuals(false);
+        }
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        setTimeout(() => {
+          renderHighlight();
+          renderCommandHintsPopup();
+        }, 0);
+      }
+    });
+
+    /* Execution & Stop State */
+    function setRunningState(running) {
+      isRunning = running;
+      execIcon.className = running ? "stop-square" : "play-triangle";
+      execBtn.title = running ? "Stop Execution" : "Run Code";
+    }
+
+    function focusInlineInput(inputEl) {
+      inputEl.focus();
+      const range = document.createRange();
+      range.selectNodeContents(inputEl);
+      range.collapse(false);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }
+
+    function submitInlineInputValue(inputEl) {
+      const rawTypedPart = inputEl ? inputEl.textContent || "" : "";
+      if (inputEl && inputEl.parentNode) {
+        inputEl.parentNode.removeChild(inputEl);
+      }
+
+      if (typeof irisModule.appendIrisInputEcho === "function") {
+        irisModule.appendIrisInputEcho(rawTypedPart);
+      }
+
+      if (typeof irisModule.submitIrisTextInput === "function") {
+        irisModule.submitIrisTextInput(rawTypedPart);
+      } else {
+        const trimmedPart = rawTypedPart.trim();
+        const match = trimmedPart.match(/^[+-]?\d+/);
+        const numVal = match ? Number(match[0]) : 0;
+        irisModule.submitIrisInput(numVal);
+      }
+      syncRuntimeView();
+    }
+
+    function syncRuntimeView() {
+      if (stopRequested) {
+        outputEl.style.color = DEFAULT_TEXT_COLOR;
+        outputEl.innerHTML += `\n<span style="color:#ff2a6d">[Execution stopped]</span>\n`;
+        setRunningState(false);
+        return;
+      }
+
+      outputEl.innerHTML = irisModule.getIrisOutput();
+      const waiting = irisModule.isIrisWaiting();
+
+      if (waiting) {
+        const activeColor = typeof irisModule.getIrisCurrentColor === "function"
+          ? irisModule.getIrisCurrentColor()
+          : "";
+        const inputSpan = document.createElement("span");
+        inputSpan.id = "terminalInput";
+        inputSpan.className = "terminal-inline-input";
+        inputSpan.contentEditable = "true";
+        inputSpan.spellcheck = false;
+        inputSpan.style.color = activeColor || DEFAULT_TEXT_COLOR;
+
+        inputSpan.addEventListener("keydown", (e) => {
+          if (!irisModule || !irisModule.isIrisWaiting() || stopRequested) return;
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.stopPropagation();
+            submitInlineInputValue(inputSpan);
+          }
+        });
+
+        inputSpan.addEventListener("paste", (e) => {
+          e.preventDefault();
+          const text = (e.clipboardData || window.clipboardData)?.getData("text/plain") || "";
+          const cleanText = text.replace(/\r?\n/g, "");
+          document.execCommand("insertText", false, cleanText);
+        });
+
+        outputEl.appendChild(inputSpan);
+        focusInlineInput(inputSpan);
+        terminalScrollAreaEl.scrollTop = terminalScrollAreaEl.scrollHeight;
+      } else {
+        outputEl.style.color = DEFAULT_TEXT_COLOR;
+        setRunningState(false);
+      }
+    }
+
+    terminalScrollAreaEl.addEventListener("click", () => {
+      if (!irisModule || !irisModule.isIrisWaiting() || stopRequested) return;
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) return;
+      const inputSpan = document.getElementById("terminalInput");
+      if (inputSpan) {
+        focusInlineInput(inputSpan);
+      }
+    });
+
+    createIrisModule().then((mod) => {
+      irisModule = mod;
+      execBtn.disabled = false;
+    }).catch((err) => {
+      outputEl.textContent = "Failed to load WebAssembly module:\n" + String(err);
+    });
+
+    execBtn.addEventListener("click", () => {
+      if (!irisModule) return;
+
+      if (isRunning) {
+        stopRequested = true;
+        syncRuntimeView();
+        return;
+      }
+
+      try {
+        stopRequested = false;
+        setRunningState(true);
+        outputEl.innerHTML = "";
+        outputEl.style.color = DEFAULT_TEXT_COLOR;
+
+        const expandedSource = expandImports(codeEditorEl.value);
+        irisModule.startIris(expandedSource);
+        syncRuntimeView();
+      } catch (err) {
+        outputEl.style.color = DEFAULT_TEXT_COLOR;
+        setRunningState(false);
+        outputEl.textContent = "Runtime error:\n" + String(err);
+      }
+    });
+
+    applyAllSettings();
+    renderTree();
+    renderCodesLibrary();
+    renderDocumentationView();
+    renderListView();
+    loadFileIntoEditor(initialFilePath);
+    isInitializing = false;
+  </script>
+</body>
+</html>
