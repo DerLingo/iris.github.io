@@ -2315,12 +2315,46 @@ close`
     ];
 
     const DEFAULT_IRIS_LIB_CHILDREN = [
-      {
-        type: "file",
-        name: "math_lib.iris",
-        content: "% Imported via: import iris.math_lib\nprism doubleVal x\n\tmultiply x 2\n\treturn x\n"
-      }
-    ];
+    {
+      type: "folder",
+      name: "utils",
+      open: true,
+      children: [
+        {
+          type: "file",
+          name: "math.iris",
+          content: "% base^exponent\nPRISM math.power base exponent\n    PUT result 1\n    WHILE exponent GREATER 0\n        MULTIPLY result base\n        DECREMENT exponent\n    REPEAT\n    RETURN result\n\n% |number|\nPRISM math.abs number\n    WHEN number LESS 0\n        MULTIPLY number -1\n    END\n    RETURN number\n\n% a < b\nPRISM math.min a b\n    WHEN a LESS b\n        RETURN a\n    OTHERWISE\n        RETURN b\n    END\n\n% a > b\nPRISM math.max a b\n    WHEN a GREATER b\n        RETURN a\n    OTHERWISE\n        RETURN b\n    END\n\n% n!\nPRISM math.factorial n\n    PUT counter 0\n    PUT result 1\n    WHILE counter LESS n\n        INCREMENT counter\n        MULTIPLY result counter\n    REPEAT\n    RETURN result\n\n% n?\nPRISM math.triangular n\n    PUT counter 0\n    PUT result 0\n    WHILE counter LESS n\n        INCREMENT counter\n        ADD result counter\n    REPEAT\n    RETURN result\n\n% fibonacci\nPRISM math.fibonacci n\n\tPUT i 1\n\tPUT v1 0\n\tPUT v2 1\n\t\n\tWHEN n EQUAL 0\n\t\tRETURN 0\n\tOTHERWISE\n\t\tWHEN n EQUAL 1\n\t\t\tRETURN 1\n\t\tEND\n\tEND\n\t\n\tWHILE i LESS n\n\t\tPUT temp v1\n\t\tADD temp v2\n\t\tPUT v1 v2\n\t\tPUT v2 temp\n\t\tINCREMENT i\n\tREPEAT\n\tRETURN temp\n\t\n% sum a -> b\nPRISM math.sum_range start end_val\n\tPUT i start\n\tWHILE i LESS_EQUAL end_val\n\t\tADD res i\n\t\tINCREMENT i\n\tREPEAT\n\tRETURN res\n\t\n% number of digits of n\nPRISM math.count_digits n\n\tWHILE n GREATER 0\n\t\tDIVIDE n 10\n\t\tINCREMENT ris\n\tREPEAT\n\tRETURN ris\n\t\n% prime\nPRISM math.is_prime n\n\tWHEN n LESS_EQUAL 1\n\t\tRETURN 0\n\tEND\n\tPUT counter 2\n\tWHILE counter LESS n\n\t\tPUT mod_res n\n\t\tMODULO mod_res counter\n\t\tWHEN mod_res EQUAL 0\n\t\t\tRETURN 0\n\t\tEND\n\t\tINCREMENT counter\n\tREPEAT\n\tRETURN 1\n\t\nPRISM math.clamp val min max\n\twhen val less min\n\t\tRETURN min\n\tend\n\twhen val greater max\n\t\tRETURN max\n\tend\n\tRETURN val\n\t\nPRISM math.swap &a &b\n\tput temp a\n\tput a b\n\tput b temp\n\tBACK"
+        },
+        {
+          type: "file",
+          name: "logic.iris",
+          content: "PRISM logic.valid_bit n\n    WHEN n LESS 0\n        RETURN 0\n    END\n    WHEN n GREATER 1\n        RETURN 0\n    END\n    RETURN 1\n\n\nPRISM logic.and a b\n    FOCUS valid_bit a INTO test_1\n    FOCUS valid_bit b INTO test_2\n\n    WHEN test_1 EQUAL 0\n        RETURN -1\n    END\n    WHEN test_2 EQUAL 0\n        RETURN -1\n    END\n\n    WHEN a EQUAL 1\n        WHEN b EQUAL 1\n            RETURN 1\n        OTHERWISE\n            RETURN 0\n        END\n    OTHERWISE\n        RETURN 0\n    END\n\nPRISM logic.or a b\n    FOCUS valid_bit a INTO test_1\n    FOCUS valid_bit b INTO test_2\n\n    WHEN test_1 EQUAL 0\n        RETURN -1\n    END\n    WHEN test_2 EQUAL 0\n        RETURN -1\n    END\n\n    WHEN a EQUAL 1\n        RETURN 1\n    OTHERWISE\n        WHEN b EQUAL 1\n            RETURN 1\n        OTHERWISE\n            RETURN 0\n        END\n    END\n\nPRISM logic.not a\n    FOCUS valid_bit a INTO test\n\n    WHEN test EQUAL 0\n        RETURN -1\n    END\n\n    WHEN a EQUAL 1\n        RETURN 0\n    OTHERWISE\n        RETURN 1\n    END\n\nPRISM logic.nand a b\n    FOCUS valid_bit a INTO test_1\n    FOCUS valid_bit b INTO test_2\n\n    WHEN test_1 EQUAL 0\n        RETURN -1\n    END\n    WHEN test_2 EQUAL 0\n        RETURN -1\n    END\n\n    WHEN a EQUAL 1\n        WHEN b EQUAL 1\n            RETURN 0\n        OTHERWISE\n            RETURN 1\n        END\n    OTHERWISE\n        RETURN 1\n    END\n\nPRISM logic.nor a b\n    FOCUS valid_bit a INTO test_1\n    FOCUS valid_bit b INTO test_2\n\n    WHEN test_1 EQUAL 0\n        RETURN -1\n    END\n    WHEN test_2 EQUAL 0\n        RETURN -1\n    END\n\n    WHEN a EQUAL 1\n        RETURN 0\n    OTHERWISE\n        WHEN b EQUAL 1\n            RETURN 0\n        OTHERWISE\n            RETURN 1\n        END\n    END"
+        },
+        {
+          type: "file",
+          name: "array.iris",
+          content: "PRISM array.double_arr &arr len\n\tWHILE len GREATER 0\n\t\tDECREMENT len\n\t\tMULTIPLY_ARR arr len 2\n\tREPEAT\n\tBACK\n\t\nPRISM array.show_arr &arr len\n\tPUT i 0\n\tWHILE i LESS len\n\t\tGET_ARR text arr i\n\t\tSHOWIN [text]\n\t\tINCREMENT i\n\tREPEAT\n\tBACK\n\nPRISM array.fibonacci_arr &arr len\n\tPUT i 0\n\tPUT v1 0\n\tPUT v2 1\n\t\n\tPUT_ARR arr 0 v1\n\tINCREMENT i\n\tWHEN i EQUAL len\n\t\tBACK\n\tEND\n\t\n\tPUT_ARR arr 1 v2\n\tINCREMENT i\n\tWHEN i EQUAL len\n\t\tBACK\n\tEND\n\t\n\tWHILE i LESS len\n\t\tPUT temp v1\n\t\tADD temp v2\n\t\tPUT_ARR arr i temp\n\t\tPUT v1 v2\n\t\tPUT v2 temp\n\t\tINCREMENT i\n\tREPEAT\n\tBACK\n\nPRISM array.fill_arr &arr start_idx len val\n\tPUT i start_idx\n\tADD len start_idx\n\tWHILE i LESS len\n\t\tPUT_ARR arr i val\n\t\tINCREMENT i\n\tREPEAT\n\tBACK\n\t\nPRISM array.sum_arr &arr start_idx len\n    PUT i start_idx\n    ADD len start_idx\n    WHILE i LESS len\n        GET_ARR temp arr i\n        ADD ris temp\n        INCREMENT i\n    REPEAT\n    RETURN ris"
+        },
+        {
+          type: "file",
+          name: "string.iris",
+          content: "PRISM string.show_str &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tSHOW {check}\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK\n\t\nPRISM string.length &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tRETURN i\n\t\nPRISM string.copy &dest &src\n\tPUT i 0\n\tGET_ARR check src i\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR dest i src i\n\t\tINCREMENT i\n\t\tGET_ARR check src i\n\tREPEAT\n\tBACK\n\t\nPRISM string.push_front &dest &src\n\tPUT i 0\n\tGET_ARR check src 0\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR temp i src i\n\t\tINCREMENT i\n\t\tGET_ARR check src i\n\tREPEAT\n\tPUT j 0\n\tGET_ARR check dest 0\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR temp i dest j\n\t\tINCREMENT j\n\t\tINCREMENT i\n\t\tGET_ARR check dest j\n\tREPEAT\n\t\n\tEXECUTE string.copy dest temp\n\tBACK\n\nPRISM string.push_back &dest &src\n\tPUT i 0\n\tGET_ARR check dest 0\n\tWHILE check NOT_EQUAL 0\n\t\tINCREMENT i\n\t\tGET_ARR check dest i\n\tREPEAT\n\t\n\tPUT j 0\n\tGET_ARR check src 0\n\tWHILE check NOT_EQUAL 0\n\t\tPUT_ARR dest i src j\n\t\tINCREMENT i\n\t\tINCREMENT j\n\t\tGET_ARR check src j\n\tREPEAT\n\tBACK\n\t\nPRISM string.compare &a &b\n\tPUT i 0\n\tGET_ARR check a 0\n\tWHILE check NOT_EQUAL 0\n\t\tGET_ARR v1 a i\n\t\tGET_ARR v2 b i\n\t\tWHEN v1 NOT_EQUAL v2\n\t\t\tRETURN 0\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check a i\n\tREPEAT\n\tGET_ARR v2 b i\n\tWHEN v2 NOT_EQUAL 0\n\t\tRETURN 0\n\tEND\n\tRETURN 1\n\t\nPRISM string.find_char &str target\n\tPUT i 0\n\tGET_ARR check str 0\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check EQUAL target\n\t\t\tRETURN i\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tRETURN -1\n\t\nPRISM string.count_char &str target\n\tPUT i 0\n\tPUT counter 0\n\tGET_ARR check str 0\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check EQUAL target\n\t\t\tINCREMENT counter\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tRETURN counter\n\t\nPRISM string.substring &dest &str start len\n\tPUT counter 0\n\tPUT src_i start\n\tWHILE counter LESS len\n\t\tGET_ARR check str src_i\n\t\tWHEN check EQUAL 0\n\t\t\tSTOP\n\t\tEND\n\t\tPUT_ARR dest counter check\n\t\tINCREMENT counter\n\t\tINCREMENT src_i\n\tREPEAT\n\tPUT_ARR dest counter 0\n\tBACK\n\t\nPRISM string.to_upper &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check GREATER_EQUAL 97\n\t\t\tWHEN check LESS_EQUAL 122\n\t\t\t\tSUBTRACT_ARR str i 32\n\t\t\tEND\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK\n\t\nPRISM string.to_upper &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN check GREATER_EQUAL 65\n\t\t\tWHEN check LESS_EQUAL 90\n\t\t\t\tADD_ARR str i 32\n\t\t\tEND\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK\n\t\nPRISM string.capitalize &str\n\tPUT i 0\n\tGET_ARR check str i\n\tWHILE check NOT_EQUAL 0\n\t\tWHEN i EQUAL 0\n\t\t\tWHEN check GREATER_EQUAL 97\n\t\t\t\tWHEN check LESS_EQUAL 122\n\t\t\t\t\tSUBTRACT_ARR str i 32\n\t\t\t\tEND\n\t\t\tEND\n\t\tOTHERWISE\n\t\t\tWHEN check GREATER_EQUAL 65\n\t\t\t\tWHEN check LESS_EQUAL 90\n\t\t\t\t\tADD_ARR str i 32\n\t\t\t\tEND\n\t\t\tEND\n\t\tEND\n\t\tINCREMENT i\n\t\tGET_ARR check str i\n\tREPEAT\n\tBACK"
+        }
+      ]
+    },
+    {
+      type: "folder",
+      name: "games",
+      open: true,
+      children: [
+        {
+          type: "file",
+          name: "dice.iris",
+          content: "PRISM dice.d4\n\tRANDOM v 1 4\n\tRETURN v\n\t\nPRISM dice.d6\n\tRANDOM v 1 6\n\tRETURN v\n\t\nPRISM dice.d8\n\tRANDOM v 1 8\n\tRETURN v\n\t\nPRISM dice.d10\n\tRANDOM v 1 10\n\tRETURN v\n\t\nPRISM dice.d00\n\tRANDOM v 0 9\n\tMULTIPLY v 10\n\tRETURN v\n\nPRISM dice.d100\n\tRANDOM v 1 100\n\tRETURN v\n\nPRISM dice.d12\n\tRANDOM v 1 12\n\tRETURN v\n\t\nPRISM dice.d20\n\tRANDOM v 1 20\n\tRETURN v\n\t\n\t\n\t\nPRISM dice.d4_arr &values num\n\tPUT i 0\n\tWHILE i LESS num\n\t\tRANDOM v 1 4\n\t\tPUT_ARR values i v\n\tREPEAT\n\tBACK\n\t\nPRISM dice.d6_arr &values num\n\tPUT i 0\n\tWHILE i LESS num\n\t\tRANDOM v 1 6\n\t\tPUT_ARR values i v\n\tREPEAT\n\tBACK\n\t\nPRISM dice.d8_arr &values num\n\tPUT i 0\n\tWHILE i LESS num\n\t\tRANDOM v 1 8\n\t\tPUT_ARR values i v\n\tREPEAT\n\tBACK\n\t\nPRISM dice.d10_arr &values num\n\tPUT i 0\n\tWHILE i LESS num\n\t\tRANDOM v 1 10\n\t\tPUT_ARR values i v\n\tREPEAT\n\tBACK\n\t\nPRISM dice.d00_arr &values num\n\tPUT i 0\n\tWHILE i LESS num\n\t\tRANDOM v 0 9\n\t\tMULTIPLY v 10\n\t\tPUT_ARR values i v\n\tREPEAT\n\tBACK\n\t\nPRISM dice.d100_arr &values num\n\tPUT i 0\n\tWHILE i LESS num\n\t\tRANDOM v 1 100\n\t\tPUT_ARR values i v\n\tREPEAT\n\tBACK\n\t\nPRISM dice.d12_arr &values num\n\tPUT i 0\n\tWHILE i LESS num\n\t\tRANDOM v 1 12\n\t\tPUT_ARR values i v\n\tREPEAT\n\tBACK\n\t\nPRISM dice.d20_arr &values num\n\tPUT i 0\n\tWHILE i LESS num\n\t\tRANDOM v 1 20\n\t\tPUT_ARR values i v\n\tREPEAT\n\tBACK"
+        }
+      ]
+    }
+  ];
 
     function attachTabSupportToTextarea(textareaEl) {
       textareaEl.addEventListener("keydown", (e) => {
