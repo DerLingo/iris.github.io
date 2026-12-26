@@ -645,9 +645,18 @@ static bool popCallFrame(IrisRuntime& rt, string& outCallerFunc, string& outRetV
     return true;
 }
 
-static void bindCallArguments(IrisRuntime& rt, const string& targetFunc, const vector<string>& tokens, size_t argStartIdx) {
+static void bindCallArguments(
+    IrisRuntime& rt,
+    const string& callerFunc,
+    const string& targetFunc,
+    const vector<string>& tokens,
+    size_t argStartIdx
+) {
     int fnLine = findFunctionLine(rt, targetFunc);
     if (fnLine < 0) return;
+
+    string savedFunc = rt.currentFunction;
+    rt.currentFunction = callerFunc;
 
     vector<string> defTokens = splitWords(rt.lines[fnLine]);
     size_t maxParams = defTokens.size() > 2 ? defTokens.size() - 2 : 0;
@@ -660,9 +669,11 @@ static void bindCallArguments(IrisRuntime& rt, const string& targetFunc, const v
 
         if (argStartIdx + p < tokens.size()) {
             string argTok = tokens[argStartIdx + p];
+            int evaluatedArg = evalSimpleNumber(rt, argTok);
+
             if (isRefParam) {
                 string cleanArg = stripAmpersand(argTok);
-                string callerScoped = rt.currentFunction + ":" + cleanArg;
+                string callerScoped = callerFunc + ":" + cleanArg;
                 string resolvedBase = cleanArg;
                 if (rt.unscopedVars.count(cleanArg) || hasArrayEntries(rt, cleanArg)) {
                     resolvedBase = cleanArg;
@@ -676,16 +687,18 @@ static void bindCallArguments(IrisRuntime& rt, const string& targetFunc, const v
                     resolvedBase = callerScoped;
                 }
                 rt.arrayAliases[scopedParamKey] = resolvedBase;
-                rt.variables[scopedParamKey] = evalSimpleNumber(rt, argTok);
+                rt.variables[scopedParamKey] = evaluatedArg;
             } else {
                 rt.arrayAliases.erase(scopedParamKey);
-                rt.variables[scopedParamKey] = evalSimpleNumber(rt, argTok);
+                rt.variables[scopedParamKey] = evaluatedArg;
             }
         } else {
             rt.arrayAliases.erase(scopedParamKey);
             rt.variables[scopedParamKey] = 0;
         }
     }
+
+    rt.currentFunction = savedFunc;
 }
 
 static void failRuntime(IrisRuntime& rt, const string& message) {
@@ -760,6 +773,7 @@ static void runLoopUntilPauseOrEnd(IrisRuntime& rt) {
         if (cmd == "showin") {
             string txt = buildPrintText(rt, currentLine, "showin");
             appendEscaped(rt.output, txt);
+            rt.output << " ";
             ++rt.lineIndex;
             continue;
         }
@@ -1173,9 +1187,10 @@ static void runLoopUntilPauseOrEnd(IrisRuntime& rt) {
                 failRuntime(rt, "unknown prism function '" + fnName + "'");
                 break;
             }
-            pushCallFrame(rt, rt.currentFunction, "", rt.lineIndex + 1);
+            string callerFunc = rt.currentFunction;
+            pushCallFrame(rt, callerFunc, "", rt.lineIndex + 1);
+            bindCallArguments(rt, callerFunc, fnName, t, 2);
             rt.currentFunction = fnName;
-            bindCallArguments(rt, fnName, t, 2);
             rt.lineIndex = targetLine + 1;
             continue;
         }
@@ -1207,13 +1222,14 @@ static void runLoopUntilPauseOrEnd(IrisRuntime& rt) {
                 failRuntime(rt, "unknown prism function '" + fnName + "'");
                 break;
             }
-            string callerScopedDest = rt.currentFunction + ":" + destVar;
+            string callerFunc = rt.currentFunction;
+            string callerScopedDest = callerFunc + ":" + destVar;
             rt.unscopedVars.insert(callerScopedDest);
 
             vector<string> callTokens(t.begin(), t.begin() + intoPos);
-            pushCallFrame(rt, rt.currentFunction, callerScopedDest, rt.lineIndex + 1);
+            pushCallFrame(rt, callerFunc, callerScopedDest, rt.lineIndex + 1);
+            bindCallArguments(rt, callerFunc, fnName, callTokens, 2);
             rt.currentFunction = fnName;
-            bindCallArguments(rt, fnName, callTokens, 2);
             rt.lineIndex = targetLine + 1;
             continue;
         }
