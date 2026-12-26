@@ -4,5 +4,299 @@
     "title": "OPEN",
     "description": "Starts the program.",
     "text": "Before the execution, the program goes through every line until it finds the \"open\" command. Only then, the program starts executing."
+  },
+  {
+    "id": "list_1798286826687_2",
+    "title": "CLOSE",
+    "description": "Ends program execution.",
+    "text": "Stops active execution and finishes the program when reached."
+  },
+  {
+    "id": "list_1798286826687_3",
+    "title": "SHOW",
+    "description": "Prints text without a newline.",
+    "text": "Outputs formatted text, bracketed variables like [x], braced character codes like {65}, and # escape sequences without adding a line break."
+  },
+  {
+    "id": "list_1798286826687_4",
+    "title": "SHOWLN",
+    "description": "Prints text followed by a newline.",
+    "text": "Outputs formatted text and appends a newline character at the end."
+  },
+  {
+    "id": "list_1798286826687_5",
+    "title": "SHOWIN",
+    "description": "Prints an inline input prompt.",
+    "text": "Outputs prompt text in the terminal (with a space after the fix) before capturing user input."
+  },
+  {
+    "id": "list_1798286826687_6",
+    "title": "NEWLINE",
+    "description": "Prints a single line break.",
+    "text": "Appends a newline character to the terminal output."
+  },
+  {
+    "id": "list_1798286826687_7",
+    "title": "CAPTURE",
+    "description": "Reads an integer into a variable.",
+    "text": "Pauses execution to read user input as an integer and stores it in the target variable."
+  },
+  {
+    "id": "list_1798286826687_8",
+    "title": "CAPTURE_ARR",
+    "description": "Reads an integer into an array slot.",
+    "text": "Pauses execution to read an integer and stores it in the specified array at the given index."
+  },
+  {
+    "id": "list_1798286826687_9",
+    "title": "READ",
+    "description": "Reads a single character code.",
+    "text": "Pauses execution to read a character and stores its numeric character code in the target variable."
+  },
+  {
+    "id": "list_1798286826687_10",
+    "title": "READ_ARR",
+    "description": "Reads text into a character array.",
+    "text": "Pauses execution to read text and writes each character code into consecutive array indices, terminated by 0."
+  },
+  {
+    "id": "list_1798286826687_11",
+    "title": "COLOR",
+    "description": "Sets or resets output color.",
+    "text": "Applies a named color (such as cyan, bright_green, or bright_yellow) to subsequent terminal output, or reset to return to default."
+  },
+  {
+    "id": "list_1798286826687_12",
+    "title": "CLEAR",
+    "description": "Clears terminal output.",
+    "text": "Clears previously printed output from the terminal while preserving any active text color."
+  },
+  {
+    "id": "list_1798286826687_13",
+    "title": "PAUSE",
+    "description": "Advances past a pause command.",
+    "text": "Continues execution past a pause statement in the web runtime."
+  },
+  {
+    "id": "list_1798286826687_14",
+    "title": "PUT",
+    "description": "Assigns a value to a variable.",
+    "text": "Evaluates a number or variable/bracketed expression and stores the result in the destination variable."
+  },
+  {
+    "id": "list_1798286826687_15",
+    "title": "ADD",
+    "description": "Adds a value to a variable.",
+    "text": "Adds the right-hand value to the destination variable in place."
+  },
+  {
+    "id": "list_1798286826687_16",
+    "title": "SUBTRACT",
+    "description": "Subtracts a value from a variable.",
+    "text": "Subtracts the right-hand value from the destination variable in place."
+  },
+  {
+    "id": "list_1798286826687_17",
+    "title": "MULTIPLY",
+    "description": "Multiplies a variable by a value.",
+    "text": "Multiplies the destination variable by the right-hand value in place."
+  },
+  {
+    "id": "list_1798286826687_18",
+    "title": "DIVIDE",
+    "description": "Divides a variable by a divisor.",
+    "text": "Performs integer division on the destination variable by the given divisor (fails on division by zero)."
+  },
+  {
+    "id": "list_1798286826687_19",
+    "title": "MODULO",
+    "description": "Computes remainder of division.",
+    "text": "Computes the remainder of dividing the destination variable by the divisor in place (fails on modulo by zero)."
+  },
+  {
+    "id": "list_1798286826687_20",
+    "title": "INCREMENT",
+    "description": "Increases a variable by 1.",
+    "text": "Adds 1 to the target variable's current value."
+  },
+  {
+    "id": "list_1798286826687_21",
+    "title": "DECREMENT",
+    "description": "Decreases a variable by 1.",
+    "text": "Subtracts 1 from the target variable's current value."
+  },
+  {
+    "id": "list_1798286826687_22",
+    "title": "RANDOM",
+    "description": "Generates a random integer in a range.",
+    "text": "Picks an integer between min and max (inclusive) and stores it in the destination variable."
+  },
+  {
+    "id": "list_1798286826687_23",
+    "title": "GET_ARR",
+    "description": "Reads an element from an array.",
+    "text": "Retrieves the value at the given index of an array (defaulting to 0 if unset) and stores it in a variable."
+  },
+  {
+    "id": "list_1798286826687_24",
+    "title": "PUT_ARR",
+    "description": "Writes a value into an array.",
+    "text": "Stores a value at the specified index of an array."
+  },
+  {
+    "id": "list_1798286826687_25",
+    "title": "ADD_ARR",
+    "description": "Adds to an array element.",
+    "text": "Adds an amount to the value stored at a specific array index."
+  },
+  {
+    "id": "list_1798286826687_26",
+    "title": "SUBTRACT_ARR",
+    "description": "Subtracts from an array element.",
+    "text": "Subtracts an amount from the value stored at a specific array index."
+  },
+  {
+    "id": "list_1798286826687_27",
+    "title": "MULTIPLY_ARR",
+    "description": "Multiplies an array element.",
+    "text": "Multiplies the value stored at a specific array index by a factor."
+  },
+  {
+    "id": "list_1798286826687_28",
+    "title": "DIVIDE_ARR",
+    "description": "Divides an array element.",
+    "text": "Divides the value at a specific array index by a divisor (fails on division by zero)."
+  },
+  {
+    "id": "list_1798286826687_29",
+    "title": "MODULO_ARR",
+    "description": "Modulo on an array element.",
+    "text": "Computes the remainder of dividing the value at a specific array index by a divisor (fails on zero)."
+  },
+  {
+    "id": "list_1798286826687_30",
+    "title": "INCREMENT_ARR",
+    "description": "Increments an array element by 1.",
+    "text": "Increases the value at the given array index by 1."
+  },
+  {
+    "id": "list_1798286826687_31",
+    "title": "DECREMENT_ARR",
+    "description": "Decrements an array element by 1.",
+    "text": "Decreases the value at the given array index by 1."
+  },
+  {
+    "id": "list_1798286826687_32",
+    "title": "WHEN",
+    "description": "Starts a conditional branch.",
+    "text": "Evaluates a comparison or logical condition (using equal, not_equal, greater, less, greater_equal, less_equal, and, or, xor) and enters the branch if true."
+  },
+  {
+    "id": "list_1798286826687_33",
+    "title": "OTHERWISE",
+    "description": "Fallback branch for WHEN.",
+    "text": "Runs when the preceding WHEN condition was false, or skips to END if the WHEN branch already ran."
+  },
+  {
+    "id": "list_1798286826687_34",
+    "title": "END",
+    "description": "Closes a WHEN block.",
+    "text": "Marks the end of a conditional block started by WHEN."
+  },
+  {
+    "id": "list_1798286826687_35",
+    "title": "SWITCH",
+    "description": "Starts a switch block.",
+    "text": "Evaluates a target value and pushes a switch frame onto the control stack for MATCH and DEFAULT branches."
+  },
+  {
+    "id": "list_1798286826687_36",
+    "title": "MATCH",
+    "description": "Tests a case inside SWITCH.",
+    "text": "Enters the case branch if the enclosing SWITCH target matches the given value and no earlier branch matched."
+  },
+  {
+    "id": "list_1798286826687_37",
+    "title": "DEFAULT",
+    "description": "Fallback case inside SWITCH.",
+    "text": "Runs when no preceding MATCH branch in the current SWITCH matched."
+  },
+  {
+    "id": "list_1798286826687_38",
+    "title": "BREAK",
+    "description": "Exits the current SWITCH block.",
+    "text": "Jumps to the end of the enclosing SWITCH block."
+  },
+  {
+    "id": "list_1798286826687_39",
+    "title": "CONCLUDE",
+    "description": "Closes a SWITCH block.",
+    "text": "Pops the current switch frame and ends the SWITCH construct."
+  },
+  {
+    "id": "list_1798286826687_40",
+    "title": "WHILE",
+    "description": "Starts a conditional loop.",
+    "text": "Repeats body statements while its condition remains true; skips past REPEAT when false."
+  },
+  {
+    "id": "list_1798286826687_41",
+    "title": "REPEAT",
+    "description": "Loops back to matching WHILE.",
+    "text": "Jumps back to the matching WHILE condition check at the end of a loop iteration."
+  },
+  {
+    "id": "list_1798286826687_42",
+    "title": "STOP",
+    "description": "Breaks out of a WHILE loop.",
+    "text": "Exits the enclosing WHILE loop immediately and continues after REPEAT."
+  },
+  {
+    "id": "list_1798286826687_43",
+    "title": "SKIP",
+    "description": "Continues to next WHILE check.",
+    "text": "Skips the rest of the current loop body and jumps to REPEAT to re-evaluate the WHILE condition."
+  },
+  {
+    "id": "list_1798286826687_44",
+    "title": "PRISM",
+    "description": "Defines a reusable function.",
+    "text": "Declares a named subroutine/function with optional parameters (including & reference parameters) that can be called with EXECUTE or FOCUS."
+  },
+  {
+    "id": "list_1798286826687_45",
+    "title": "EXECUTE",
+    "description": "Calls a function without a return value.",
+    "text": "Pushes a call frame, binds arguments to the target PRISM parameters, and jumps to the function body."
+  },
+  {
+    "id": "list_1798286826687_46",
+    "title": "FOCUS",
+    "description": "Calls a function and stores its return value.",
+    "text": "Calls a PRISM function with arguments and writes its RETURN value into the destination variable after 'into'."
+  },
+  {
+    "id": "list_1798286826687_47",
+    "title": "RETURN",
+    "description": "Returns a value from a function.",
+    "text": "Sends a value back to the caller's FOCUS destination variable (if any) and restores the previous call frame."
+  },
+  {
+    "id": "list_1798286826687_48",
+    "title": "BACK",
+    "description": "Returns from a function without a value.",
+    "text": "Exits the current PRISM function and returns control to the caller line."
+  },
+  {
+    "id": "list_1798286826687_49",
+    "title": "IMPORT",
+    "description": "Includes another .iris module.",
+    "text": "Resolves and prepends definitions from a dotted module path like home.file or iris.utils.math before execution."
+  },
+  {
+    "id": "list_1798286826687_50",
+    "title": "LOAD",
+    "description": "Loads a .txt file into a character array.",
+    "text": "Reads a .txt module path into an array of character codes terminated by 0 before running the program."
   }
 ]
