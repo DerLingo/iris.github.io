@@ -1,0 +1,38 @@
+[
+  {
+    "id": "hello_math",
+    "title": "INPUT AND ADD",
+    "description": "Gets a user input and adds 10.",
+    "code": "open\n\tcolor cyan\n\tshowin Insert number:\n\tcapture n\n\tcolor bright_green\n\tadd n 10\n\tshowln Result: [n]\n\tcolor reset\nclose"
+  },
+  {
+    "id": "countdown_loop",
+    "title": "COUNTDOWN",
+    "description": "Counts from 5 to 0.",
+    "code": "open\n\tput count 5\n\twhile count greater 0\n\t\tcolor bright_yellow\n\t\tshowln Count: [count]\n\t\tdecrement count\n\trepeat\n\tcolor bright_green\n\tshowln Liftoff!\n\tcolor reset\nclose"
+  },
+  {
+    "id": "skip_and_stop",
+    "title": "ODD COUNT",
+    "description": "Counts from 0 to 10, shows only uneven numbers, and stops at 7.",
+    "code": "open\n\tput i 0\n\twhile i less 10\n\t\tincrement i\n\t\tput rem [i]\n\t\tmodulo rem 2\n\t\twhen rem equal 0\n\t\t\tskip\n\t\tend\n\t\twhen i equal 7\n\t\t\tstop\n\t\tend\n\t\tshowln Odd step: [i]\n\trepeat\nclose"
+  },
+  {
+    "id": "prism_return_back",
+    "title": "SQUARE",
+    "description": "Shows the square value of a given number.",
+    "code": "open\n\tshowin Insert a number:\n\tcapture x\n\tfocus square x into ans\n\tshowln Square of [x] is [ans]\n\texecute banner ans\nclose\n\nprism square n\n\tmultiply n [n]\n\treturn n\n\nprism banner val\n\tcolor magenta\n\tshowln === Value: [val] ===\n\tcolor reset\n\tback"
+  },
+  {
+    "id": "array_sum",
+    "title": "DOUBLE ARRAY",
+    "description": "Doubles all the values of an array.",
+    "code": "open\n\tput_arr nums 0 12\n\tput_arr nums 1 24\n\tput_arr nums 2 36\n\tput idx 0\n\tput total 0\n\twhile idx less 3\n\t\tget_arr item nums [idx]\n\t\tadd total [item]\n\t\tincrement idx\n\trepeat\n\tcolor cyan\n\tshowln Array total: [total]\n\tcolor reset\nclose"
+  },
+  {
+    "id": "random_roll",
+    "title": "DIE ROLL",
+    "description": "Rolls a die.",
+    "code": "open\n\trandom roll 1 6\n\tcolor bright_blue\n\tshowln Rolled a [roll]!\n\tcolor reset\nclose"
+  }
+]

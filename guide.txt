@@ -1,0 +1,76 @@
+<title>IRIS Language & Coding Environment Guide<reset>
+
+<bold><cyan>Welcome to IRIS<reset> — a prism-themed programming environment designed for structured control flow, math, arrays, modular functions (`prism`), and file imports. This guide covers every core concept in IRIS so you can write, organize, debug, and run programs smoothly.
+
+<bold><yellow>1. Program Structure & Execution Lifecycle<reset>
+
+Every executable IRIS program begins after <bold><green>open<reset> and ends at <bold><red>close<reset>. Code placed before <bold>open<reset> or after <bold>close<reset> is not executed as part of the main entry sequence unless it defines reusable blocks such as <bold><purple>prism<reset> functions that are called during execution.
+
+<bold><cyan><box>Core Rule:<reset> Always pair <bold>open<reset> with <bold>close<reset> in your main program flow, and use clear indentation (such as tabs) to keep blocks readable.<reset>
+
+Comments start with <bold><gray>%<reset>. Anything after <bold>%<reset> on a line is ignored by the runtime, making comments ideal for explaining why a calculation or loop exists without affecting execution.
+
+<bold><yellow>2. Terminal Output, Formatting & Input<reset>
+
+IRIS gives you direct control over text output and user input in the terminal:
+
+* <bold><green>show<reset> prints text without a trailing newline.
+* <bold><green>showln<reset> prints text followed by a newline.
+* <bold><green>showin<reset> prints a prompt and prepares for inline input.
+* <bold><green>newline<reset> outputs a blank line break.
+* <bold><green>pause<reset> pauses execution for a specified duration.
+* <bold><green>clear<reset> clears the terminal output.
+* <bold><green>color<reset> changes terminal text color (for example, <italic>color cyan<reset>, <italic>color bright_green<reset>, or <italic>color reset<reset>).
+
+To read values from the user, use <bold><green>capture<reset> or <bold><green>read<reset> for variables, and <bold><green>capture_arr<reset> or <bold><green>read_arr<reset> for arrays. When a program waits for input, you can type directly in the terminal and press <bold>Enter<reset> to continue.
+
+Inside print statements, <bold><amber><box>[variable_name]<reset> inserts the value of a variable or expression, and <bold><orange>#<reset> escape sequences let you control special characters and brackets cleanly.<reset>
+
+<bold><yellow>3. Variables, Math & Arrays<reset>
+
+IRIS supports variables and indexed arrays for storing and transforming numbers and values.
+
+<bold><cyan>Variable & Math Commands:<reset>
+* <bold><amber>put<reset> assigns a value or expression to a destination variable.
+* <bold><amber>add<reset>, <bold><amber>subtract<reset>, <bold><amber>multiply<reset>, <bold><amber>divide<reset>, and <bold><amber>modulo<reset> update a destination variable using a second value.
+* <bold><amber>increment<reset> and <bold><amber>decrement<reset> step a variable up or down by 1.
+* <bold><amber>random<reset> picks a random integer within a given range and stores it in a destination variable.
+
+<bold><cyan>Array Commands:<reset>
+* <bold><amber>put_arr<reset> sets a value at a specific array index.
+* <bold><amber>get_arr<reset> reads a value from an array index into a destination variable.
+* <bold><amber>add_arr<reset>, <bold><amber>subtract_arr<reset>, <bold><amber>multiply_arr<reset>, <bold><amber>divide_arr<reset>, and <bold><amber>modulo_arr<reset> apply arithmetic directly to an array element.
+* <bold><amber>increment_arr<reset> and <bold><amber>decrement_arr<reset> step an array element up or down by 1.
+
+Example pattern: initialize a counter with <italic>put count 0<reset>, loop while a condition holds, update with <italic>increment count<reset>, and display with <italic>showln Count is [count]<reset>.
+
+<bold><yellow>4. Conditionals, Comparisons & Loops<reset>
+
+Branching in IRIS uses <bold><pink>when<reset>, <bold><pink>otherwise<reset>, and <bold><pink>end<reset>. Pair every <bold>when<reset> block with <bold>end<reset>, and place <bold>otherwise<reset> between them when you need a fallback branch.
+
+Loops in IRIS use <bold><pink>while<reset> and <bold><pink>repeat<reset>. Inside a loop, you can use:
+* <bold><pink>stop<reset> to exit the loop immediately.
+* <bold><pink>skip<reset> to jump to the next iteration of the loop.
+
+Comparison operators used in conditions include:
+* <bold><orange>equal<reset> (equal to)
+* <bold><orange>not_equal<reset> (not equal to)
+* <bold><orange>greater<reset> (greater than)
+* <bold><orange>less<reset> (less than)
+* <bold><orange>greater_equal<reset> (greater than or equal to)
+* <bold><orange>less_equal<reset> (less than or equal to)
+
+<bold><yellow>5. Functions (`prism`) & Modular Imports<reset>
+
+You can group reusable logic into named functions using <bold><purple>prism<reset>. Define a function with <italic>prism functionName param1 param2<reset>, write its body, and exit with either <bold><purple>return<reset> (to return a value) or <bold><purple>back<reset> (to return control without a value).
+
+There are two ways to call a <bold>prism<reset> function:
+* <bold><purple>execute<reset> runs a function as a statement (for actions or side effects such as printing a banner).
+* <bold><purple>focus<reset> calls a function and stores its returned result using <bold><purple>into<reset> (for example, <italic>focus square x into result<reset>).
+
+To split large programs across multiple <bold>.iris<reset> files, use <bold><purple>import<reset>:
+* Use <italic>import home.file<reset> to import <bold><green>home/file.iris<reset>.
+* Use <italic>import home.folder.code<reset> to import <rainbow>home/folder/code.iris<reset>.
+* Use <italic>import iris.name<reset> to import <bold><yellow>iris/name.iris<reset>.
+
+<rainbow>Happy coding with IRIS!<reset>

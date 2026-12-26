@@ -1102,7 +1102,7 @@
       white-space: pre;
     }
 
-    /* Views for CODES, DOCUMENTATION, LIST — keep existing dark background */
+    /* Views for CODES, DOCUMENTATION, LIST */
     .secondary-view {
       flex: 1;
       display: none;
@@ -1154,7 +1154,10 @@
       flex-shrink: 0;
     }
 
-    /* Regular, neat scrollable card grid */
+    .codes-toolbar .mini-btn {
+      flex: 0 0 auto;
+    }
+
     .codes-grid-scroll {
       flex: 1;
       min-height: 0;
@@ -1933,6 +1936,7 @@
   <section id="codesView" class="secondary-view">
     <div class="secondary-card">
       <div id="codesToolbar" class="codes-toolbar" style="display:none;">
+        <button id="downloadCodesJsonBtn" type="button" class="mini-btn">download json</button>
         <button id="addSnippetBtn" type="button" class="mini-btn">add</button>
         <button id="resetSnippetsBtn" type="button" class="mini-btn danger-btn">reset</button>
       </div>
@@ -1977,6 +1981,7 @@
   <section id="listView" class="secondary-view">
     <div class="secondary-card">
       <div id="listToolbar" class="codes-toolbar" style="display:none;">
+        <button id="downloadListJsonBtn" type="button" class="mini-btn">download json</button>
         <button id="addListItemBtn" type="button" class="mini-btn">add</button>
       </div>
       <div class="codes-grid-scroll">
@@ -2037,7 +2042,7 @@
           <input id="rainbowMotionCheckbox" type="checkbox" class="setting-checkbox" checked />
         </div>
 
-        <div class="setting-row">
+        <div id="devModeSettingRow" class="setting-row">
           <div class="setting-info">
             <span class="setting-title">Library Access</span>
             <span class="setting-desc">Unlock built-in <code>iris</code> files and editing tools.</span>
@@ -2081,11 +2086,23 @@
     const DEFAULT_TEXT_COLOR = "#eef2ff";
     const HOME_STORAGE_KEY = "iris_home_tree_v1";
     const ACTIVE_FILE_STORAGE_KEY = "iris_active_file_v1";
-    const CODES_STORAGE_KEY = "iris_codes_v1";
-    const LIST_STORAGE_KEY = "iris_list_items_v1";
-    const DOC_STORAGE_KEY = "iris_guide_text_v1";
     const SETTINGS_STORAGE_KEY = "iris_settings_v1";
     const IRIS_FILE_ICON_SRC = "./iris-file.ico";
+
+    function isVsCodePreview() {
+      const protocol = (window.location.protocol || "").toLowerCase();
+      if (protocol === "vscode-webview:") return true;
+
+      const host = (window.location.hostname || "").toLowerCase();
+      const isLocalHost = host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+      if (!isLocalHost) return false;
+
+      const ua = navigator.userAgent || "";
+      const ref = document.referrer || "";
+      return true; // Localhost/127.0.0.1 preview (e.g. VS Code Live Server / Preview)
+    }
+
+    const DEV_MODE_ALLOWED = isVsCodePreview();
 
     const DEFAULT_SETTINGS = {
       tabSize: 4,
@@ -2383,6 +2400,96 @@ close`
       }
     }
 
+    function normalizeCodeSnippets(raw) {
+      if (!Array.isArray(raw)) return null;
+      return raw
+        .filter((item) => item && typeof item === "object" && typeof item.title === "string" && typeof item.code === "string")
+        .map((item, idx) => ({
+          id: typeof item.id === "string" && item.id.trim() ? item.id : `snippet_${idx}`,
+          title: item.title,
+          description: typeof item.description === "string" ? item.description : "",
+          code: item.code
+        }));
+    }
+
+    function normalizeListItems(raw) {
+      if (!Array.isArray(raw)) return null;
+      return raw
+        .filter((item) => item && typeof item === "object")
+        .map((item, idx) => ({
+          id: typeof item.id === "string" && item.id.trim() ? item.id : `list_${idx}`,
+          title: typeof item.title === "string" ? item.title : "NAME",
+          description: typeof item.description === "string" ? item.description : "Small description...",
+          text: typeof item.text === "string" ? item.text : ""
+        }));
+    }
+
+    async function loadCodesFromFile() {
+      try {
+        const response = await fetch("./codes.json", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        const rawList = Array.isArray(data) ? data : (data && Array.isArray(data.codes) ? data.codes : null);
+        const normalized = normalizeCodeSnippets(rawList);
+        if (normalized) {
+          codeSnippets = normalized;
+          return;
+        }
+      } catch (err) {
+        console.warn("Could not load ./codes.json, using default example codes:", err);
+      }
+      codeSnippets = structuredClone(DEFAULT_CODE_SNIPPETS);
+    }
+
+    async function loadListFromFile() {
+      try {
+        const response = await fetch("./list.json", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        const rawList = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
+        const normalized = normalizeListItems(rawList);
+        if (normalized) {
+          listItems = normalized;
+          return;
+        }
+      } catch (err) {
+        console.warn("Could not load ./list.json, using empty list:", err);
+      }
+      listItems = [];
+    }
+
+    async function loadGuideFromFile() {
+      try {
+        const response = await fetch("./guide.txt", { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const text = await response.text();
+        docText = text;
+        return;
+      } catch (err) {
+        console.warn("Could not load ./guide.txt, using default guide text:", err);
+      }
+      docText = DEFAULT_DOC_TEXT;
+    }
+
+    function downloadJsonFile(fileName, payload) {
+      const jsonText = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     function attachTabSupportToTextarea(textareaEl) {
       textareaEl.addEventListener("keydown", (e) => {
         if (e.key === "Tab") {
@@ -2480,68 +2587,16 @@ close`
       return fallback;
     }
 
-    function loadSavedCodeSnippets() {
-      try {
-        const raw = localStorage.getItem(CODES_STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_CODE_SNIPPETS);
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return structuredClone(DEFAULT_CODE_SNIPPETS);
-        return parsed
-          .filter((item) => item && typeof item === "object" && typeof item.title === "string" && typeof item.code === "string")
-          .map((item, idx) => ({
-            id: typeof item.id === "string" && item.id.trim() ? item.id : `snippet_${idx}`,
-            title: item.title,
-            description: typeof item.description === "string" ? item.description : "",
-            code: item.code
-          }));
-      } catch (_) {
-        return structuredClone(DEFAULT_CODE_SNIPPETS);
-      }
-    }
-
     function saveCodeSnippetsToStorage() {
-      try {
-        localStorage.setItem(CODES_STORAGE_KEY, JSON.stringify(codeSnippets));
-      } catch (_) {}
-    }
-
-    function loadSavedListItems() {
-      try {
-        const raw = localStorage.getItem(LIST_STORAGE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return [];
-        return parsed
-          .filter((item) => item && typeof item === "object")
-          .map((item, idx) => ({
-            id: typeof item.id === "string" && item.id.trim() ? item.id : `list_${idx}`,
-            title: typeof item.title === "string" ? item.title : "NAME",
-            description: typeof item.description === "string" ? item.description : "Small description...",
-            text: typeof item.text === "string" ? item.text : ""
-          }));
-      } catch (_) {
-        return [];
-      }
+      // Loaded from ./codes.json instead of personal storage.
     }
 
     function saveListItemsToStorage() {
-      try {
-        localStorage.setItem(LIST_STORAGE_KEY, JSON.stringify(listItems));
-      } catch (_) {}
-    }
-
-    function loadSavedDocText() {
-      try {
-        const raw = localStorage.getItem(DOC_STORAGE_KEY);
-        if (typeof raw === "string") return raw;
-      } catch (_) {}
-      return DEFAULT_DOC_TEXT;
+      // Loaded from ./list.json instead of personal storage.
     }
 
     function saveDocTextToStorage() {
-      try {
-        localStorage.setItem(DOC_STORAGE_KEY, docText);
-      } catch (_) {}
+      // Loaded from ./guide.txt instead of personal storage.
     }
 
     function loadSavedSettings() {
@@ -2590,13 +2645,13 @@ close`
       children: structuredClone(DEFAULT_IRIS_LIB_CHILDREN)
     };
 
-    let codeSnippets = loadSavedCodeSnippets();
+    let codeSnippets = structuredClone(DEFAULT_CODE_SNIPPETS);
     let editingSnippetId = null;
 
-    let listItems = loadSavedListItems();
+    let listItems = [];
     let editingListItemId = null;
 
-    let docText = loadSavedDocText();
+    let docText = DEFAULT_DOC_TEXT;
     let isEditingDoc = false;
 
     let modalTarget = null; // { kind: "code" | "list", id: string }
@@ -2678,6 +2733,7 @@ close`
     const doneSettingsBtn = document.getElementById("doneSettingsBtn");
     const resetSettingsBtn = document.getElementById("resetSettingsBtn");
     const settingsModalEl = document.getElementById("settingsModal");
+    const devModeSettingRowEl = document.getElementById("devModeSettingRow");
     const devModeBtn = document.getElementById("devModeBtn");
     const commandHintsCheckboxEl = document.getElementById("commandHintsCheckbox");
     const currentLineTintCheckboxEl = document.getElementById("currentLineTintCheckbox");
@@ -2718,6 +2774,7 @@ close`
     const importFileBtn = document.getElementById("importFileBtn");
     const importFileInputEl = document.getElementById("importFileInput");
     const codesToolbarEl = document.getElementById("codesToolbar");
+    const downloadCodesJsonBtn = document.getElementById("downloadCodesJsonBtn");
     const codesGridEl = document.getElementById("codesGrid");
     const addSnippetBtn = document.getElementById("addSnippetBtn");
     const resetSnippetsBtn = document.getElementById("resetSnippetsBtn");
@@ -2728,6 +2785,7 @@ close`
     const docDisplayEl = document.getElementById("docDisplay");
     const docEditorEl = document.getElementById("docEditor");
     const listToolbarEl = document.getElementById("listToolbar");
+    const downloadListJsonBtn = document.getElementById("downloadListJsonBtn");
     const addListItemBtn = document.getElementById("addListItemBtn");
     const listGridEl = document.getElementById("listGrid");
     const snippetModalEl = document.getElementById("snippetModal");
@@ -2739,6 +2797,23 @@ close`
     const snippetModalSaveBtn = document.getElementById("snippetModalSaveBtn");
     const snippetModalCloseBtn = document.getElementById("snippetModalCloseBtn");
     const closeSnippetModalBtn = document.getElementById("closeSnippetModalBtn");
+
+    if (!DEV_MODE_ALLOWED) {
+      developerMode = false;
+      if (devModeSettingRowEl) {
+        devModeSettingRowEl.style.display = "none";
+      }
+    }
+
+    downloadCodesJsonBtn.addEventListener("click", () => {
+      if (!developerMode) return;
+      downloadJsonFile("codes.json", codeSnippets);
+    });
+
+    downloadListJsonBtn.addEventListener("click", () => {
+      if (!developerMode) return;
+      downloadJsonFile("list.json", listItems);
+    });
 
     attachTabSupportToTextarea(snippetModalTextareaEl);
     attachTabSupportToTextarea(docEditorEl);
@@ -3495,12 +3570,11 @@ close`
       renderCodesLibrary();
     });
 
-    resetSnippetsBtn.addEventListener("click", () => {
+    resetSnippetsBtn.addEventListener("click", async () => {
       if (!developerMode) return;
-      if (!window.confirm("Reset all items back to defaults?")) return;
-      codeSnippets = structuredClone(DEFAULT_CODE_SNIPPETS);
+      if (!window.confirm("Reload example codes from codes.json (or defaults)?")) return;
+      await loadCodesFromFile();
       editingSnippetId = null;
-      saveCodeSnippetsToStorage();
       renderCodesLibrary();
     });
 
@@ -3813,8 +3887,12 @@ close`
       renderListView();
     });
 
-    /* Mode Toggle */
+    /* Mode Toggle (Only available in VS Code preview) */
     devModeBtn.addEventListener("click", () => {
+      if (!DEV_MODE_ALLOWED) {
+        developerMode = false;
+        return;
+      }
       developerMode = !developerMode;
       devModeBtn.textContent = developerMode ? "ON" : "OFF";
       devModeBtn.classList.toggle("on", developerMode);
@@ -5640,7 +5718,12 @@ close`
     });
 
     (async function initializeApp() {
-      await loadDefaultIrisLibraries();
+      await Promise.all([
+        loadDefaultIrisLibraries(),
+        loadCodesFromFile(),
+        loadListFromFile(),
+        loadGuideFromFile()
+      ]);
       applyAllSettings();
       renderTree();
       renderCodesLibrary();

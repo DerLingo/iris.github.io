@@ -1,0 +1,8 @@
+[
+  {
+    "id": "list_1798286826687_1",
+    "title": "OPEN",
+    "description": "Starts the program.",
+    "text": "Before the execution, the program goes through every line until it finds the \"open\" command. Only then, the program starts executing."
+  }
+]
